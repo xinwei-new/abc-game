@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ABC 字母乐园 · 全家总动员 🎈</title>
+<style>
+  :root{
+    --bg1:#fdf3ff; --bg2:#e8f7ff;
+    --ink:#4a3f6b; --card:#ffffff;
+    --pink:#ff6fa5; --yellow:#ffc93c; --green:#5fd68a; --blue:#5aa9ff; --purple:#b28dff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Comic Sans MS","Chalkboard SE","Yuanti SC","幼圆","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    color:var(--ink); overflow-x:hidden; touch-action:manipulation; min-height:100vh;
+  }
+  #confetti{position:fixed; inset:0; pointer-events:none; z-index:99;}
+  header{display:flex; align-items:center; justify-content:space-between; padding:12px 16px; max-width:960px; margin:0 auto;}
+  .home-btn{border:none; background:#fff; border-radius:50%; width:52px; height:52px; font-size:26px; cursor:pointer; box-shadow:0 4px 0 #d9d2f0; transition:transform .1s;}
+  .home-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #d9d2f0;}
+  .home-btn.hidden{visibility:hidden;}
+  .stars-badge{background:#fff; border-radius:30px; padding:8px 18px; font-size:22px; font-weight:bold; box-shadow:0 4px 0 #d9d2f0; color:#e8a200;}
+  main{max-width:960px; margin:0 auto; padding:0 16px 120px;}
+  .screen{display:none; animation:pop .35s ease;}
+  .screen.active{display:block;}
+  @keyframes pop{from{opacity:0; transform:scale(.96);} to{opacity:1; transform:scale(1);}}
+
+  /* avatars */
+  .av{border-radius:50%; object-fit:cover; border:4px solid #fff; box-shadow:0 4px 10px rgba(0,0,0,.15); background:#eee;}
+  .av-sm{width:56px; height:56px;}
+  .av-md{width:76px; height:76px;}
+  .av-lg{width:96px; height:96px;}
+
+  /* home */
+  .big-title{text-align:center; font-size:clamp(32px,7vw,54px); margin:8px 0 4px;
+    background:linear-gradient(90deg,#ff6fa5,#ffc93c,#5fd68a,#5aa9ff,#b28dff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:2px;}
+  .subtitle{text-align:center; font-size:19px; margin-bottom:14px; color:#8b7fb8;}
+  .family-strip{display:flex; gap:18px; justify-content:center; margin:0 auto 18px; flex-wrap:wrap;}
+  .family-member{text-align:center; font-size:14px; color:#8b7fb8; font-weight:bold;}
+  .family-member img{display:block; margin:0 auto 4px; animation:bob 2.6s ease-in-out infinite;}
+  .family-member:nth-child(2) img{animation-delay:.3s;}
+  .family-member:nth-child(3) img{animation-delay:.6s;}
+  .family-member:nth-child(4) img{animation-delay:.9s;}
+  .continue-btn{display:block; margin:0 auto 20px; border:none; cursor:pointer; font-family:inherit;
+    font-size:24px; font-weight:bold; color:#fff; border-radius:34px; padding:16px 36px;
+    background:linear-gradient(90deg,#ff6fa5,#ff9f68); box-shadow:0 6px 0 #d14f83;
+    transition:transform .12s; animation:pulse 1.8s infinite;}
+  .continue-btn:active{transform:translateY(4px); box-shadow:0 2px 0 #d14f83;}
+  .map-wrap{background:#fff; border-radius:28px; padding:20px 16px; max-width:640px; margin:0 auto 22px; box-shadow:0 6px 0 #e3dcf5;}
+  .map-title{text-align:center; font-size:18px; color:#9a8fc4; margin-bottom:14px;}
+  .map-path{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
+  .map-node{width:56px; height:56px; border-radius:50%; border:none; cursor:pointer; font-family:inherit;
+    font-size:24px; font-weight:bold; color:#fff; position:relative; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 0 rgba(0,0,0,.15); transition:transform .12s;}
+  .map-node:hover{transform:scale(1.1);}
+  .map-node.locked{background:#d9d2f0!important; color:#a99fd0; cursor:default; font-size:20px;}
+  .map-node.locked:hover{transform:none;}
+  .map-node.current{width:72px; height:72px; font-size:32px; outline:5px solid var(--yellow); animation:bounce 1.2s ease-in-out infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+  .map-node .node-star{position:absolute; top:-8px; right:-6px; font-size:16px;}
+  .map-flag{width:56px; height:56px; display:flex; align-items:center; justify-content:center; font-size:34px;}
+  .mode-list{display:flex; flex-direction:column; gap:14px; max-width:520px; margin:0 auto;}
+  .mode-btn{display:flex; align-items:center; gap:16px; border:none; cursor:pointer; background:var(--card);
+    border-radius:26px; padding:16px 24px; text-align:left; box-shadow:0 6px 0 #e3dcf5; transition:transform .12s; font-family:inherit;}
+  .mode-btn:hover{transform:scale(1.03);}
+  .mode-btn:active{transform:translateY(4px); box-shadow:0 2px 0 #e3dcf5;}
+  .mode-emoji{font-size:44px; line-height:1;}
+  .mode-name{font-size:23px; font-weight:bold; color:var(--ink);}
+  .mode-desc{font-size:15px; color:#9a8fc4; margin-top:4px;}
+  .mode-btn.m2{border-bottom:6px solid var(--blue);}
+  .mode-btn.m3{border-bottom:6px solid var(--green);}
+  .parent-tip{text-align:center; margin-top:22px; font-size:14px; color:#b3a9d6;}
+
+  /* step bar */
+  #stepBar{display:none; justify-content:center; gap:6px; margin:2px auto 12px; max-width:560px; flex-wrap:wrap;}
+  #stepBar.show{display:flex;}
+  .step-pill{font-size:14px; font-weight:bold; color:#a99fd0; background:#fff; border-radius:20px; padding:6px 12px; box-shadow:0 3px 0 #e3dcf5;}
+  .step-pill.done{color:#3fae68; background:#e2f8ea;}
+  .step-pill.now{color:#fff; background:linear-gradient(90deg,#ff6fa5,#ff9f68); animation:pulse 1.6s infinite;}
+
+  .screen-title{text-align:center; font-size:27px; margin:6px 0 14px;}
+  .teacher-row{display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:12px;}
+  .teacher-talk{background:#fff7e0; border-radius:18px; padding:12px 16px; font-size:19px; font-weight:bold; color:#8a6d1f; max-width:300px; box-shadow:0 3px 0 #f0dfae;}
+
+  /* meet */
+  .level-card{background:#fff; border-radius:30px; padding:26px 22px; width:min(460px,94vw); margin:0 auto; text-align:center; box-shadow:0 8px 0 #e3dcf5;}
+  .level-letter{font-size:100px; font-weight:bold; line-height:1.1; cursor:pointer; position:relative; display:inline-block; transition:filter .4s;}
+    /* 叫醒字母小游戏 */
+    .level-letter.sleeping{filter:grayscale(.85) opacity(.75); animation:snore 2.2s ease-in-out infinite;}
+    @keyframes snore{0%,100%{transform:scale(1) rotate(-2deg);}50%{transform:scale(1.06) rotate(2deg);}}
+    .wake-zzz{position:absolute; top:-14px; right:-36px; font-size:34px; animation:zzzFloat 2s ease-in-out infinite; pointer-events:none;}
+    @keyframes zzzFloat{0%,100%{transform:translateY(0); opacity:.6;}50%{transform:translateY(-12px); opacity:1;}}
+    .wake-face{font-size:42px; margin-top:-6px;}
+    .wake-dots{display:flex; gap:10px; justify-content:center; margin:8px 0;}
+    .wake-dot{width:22px; height:22px; border-radius:50%; background:#eee6fb; box-shadow:inset 0 2px 4px #d8cdf0; transition:.3s;}
+    .wake-dot.on{background:linear-gradient(135deg,#ffc93c,#ff9f68); transform:scale(1.15);}
+    .wake-hint{font-size:16px; color:#8f83bd; font-weight:bold; margin:6px 0 10px;}
+    #meetCard{position:relative;}
+    .meet-deco-item{position:absolute; font-size:30px; opacity:.85; animation:decoFloat 3s ease-in-out infinite; pointer-events:none; z-index:0;}
+    .wake-bed{font-size:34px; margin-top:-8px; min-height:38px;}
+    .level-letter.dim{opacity:.25;}
+    .wake-props{display:flex; gap:22px; justify-content:center; align-items:center; margin:6px 0; min-height:58px; position:relative; z-index:2;}
+    .wake-item{font-size:44px; cursor:grab; touch-action:none; user-select:none; transition:transform .2s;}
+    .wake-item.dragging{cursor:grabbing; transition:none;}
+    .wake-knock{font-size:64px; cursor:pointer; user-select:none;}
+    .knock-shake{animation:knockShake .4s;}
+    .wake-cover{position:absolute; font-size:54px; cursor:pointer; z-index:3; user-select:none;}
+    .wake-fly{position:absolute; font-size:40px; cursor:pointer; z-index:3; animation:flyBob 2.6s ease-in-out infinite; user-select:none;}
+    .poof{animation:poofAway .45s forwards; pointer-events:none;}
+    .trace-deco{position:absolute; inset:0; pointer-events:none; z-index:0;}
+    .trace-deco-item{position:absolute; font-size:26px; opacity:.7; animation:decoFloat 3.4s ease-in-out infinite;}
+    #traceCanvas{position:relative; z-index:1;}
+    @keyframes decoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    @keyframes knockShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(10deg)}}
+    @keyframes flyBob{0%,100%{transform:translate(0,0)}25%{transform:translate(14px,-12px)}50%{transform:translate(-8px,-20px)}75%{transform:translate(-14px,-6px)}}
+    @keyframes poofAway{to{transform:scale(1.8); opacity:0}}
+    .word-part.hidden{display:none;}
+    .letter-wobble{animation:wobble .45s;}
+    @keyframes wobble{0%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.08)}50%{transform:rotate(7deg)}75%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+    .letter-spin{animation:lspin .7s;}
+    @keyframes lspin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.15)}100%{transform:rotate(360deg) scale(1)}}
+    .emoji-hop{animation:hop .6s;}
+    @keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-26px) rotate(-8deg)}60%{transform:translateY(0)}80%{transform:translateY(-10px)}}
+    /* 魔法画笔 */
+    .brush-row{display:flex; gap:10px; justify-content:center; margin:8px 0 12px; flex-wrap:wrap;}
+    .brush-btn{font-size:15px; font-weight:bold; border:3px solid #e3dcf5; background:#fff; border-radius:18px; padding:8px 12px; cursor:pointer; color:#7a6fae; transition:.2s;}
+    .brush-btn.sel{border-color:#ff9f68; background:#fff3e6; color:#e2703a; transform:scale(1.08);}
+    .trace-wrap{position:relative; display:inline-block;}
+    .trace-bubble{position:absolute; top:6px; left:50%; transform:translateX(-50%); background:#fff; border:2px solid #ffc93c; border-radius:16px; padding:6px 12px; font-size:15px; font-weight:bold; color:#e2703a; opacity:0; transition:.3s; pointer-events:none; white-space:nowrap; z-index:5;}
+    .trace-bubble.show{opacity:1;}
+    .spark{position:absolute; pointer-events:none; font-size:18px; animation:sparkFly .8s ease-out forwards; z-index:4;}
+    @keyframes sparkFly{0%{transform:translate(0,0) scale(1); opacity:1;}100%{transform:translate(var(--dx),var(--dy)) scale(.3); opacity:0;}}
+    .trace-dance{animation:tdance .8s ease-in-out 2;}
+    @keyframes tdance{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) scale(1.04)}75%{transform:rotate(5deg) scale(1.04)}}
+  .level-emoji{font-size:80px; margin:6px 0; animation:bob 2.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  .level-word{font-size:36px; font-weight:bold; color:#6b5fa8;}
+  .level-cn{font-size:20px; color:#9a8fc4; margin-top:2px;}
+  .sound-row{display:flex; gap:12px; justify-content:center; margin-top:16px; flex-wrap:wrap;}
+  .sound-btn{border:none; cursor:pointer; font-family:inherit; font-size:19px; font-weight:bold; border-radius:24px; padding:12px 20px; color:#fff; transition:transform .1s;}
+  .sound-btn:active{transform:scale(.94);}
+  .sound-btn.s1{background:var(--blue); box-shadow:0 4px 0 #3d7fd1;}
+  .sound-btn.s2{background:var(--pink); box-shadow:0 4px 0 #d14f83;}
+  .go-btn{margin-top:20px; border:none; cursor:pointer; font-family:inherit; font-size:23px; font-weight:bold; color:#fff;
+    border-radius:30px; padding:15px 34px; background:linear-gradient(90deg,#5fd68a,#3fbf9f); box-shadow:0 6px 0 #3fae68;
+    transition:transform .1s; animation:pulse 1.8s infinite;}
+  .go-btn:active{transform:translateY(4px); box-shadow:0 2px 0 #3fae68;}
+
+  /* trace */
+  .trace-card{background:#fff; border-radius:30px; padding:22px 18px; width:min(460px,94vw); margin:0 auto; text-align:center; box-shadow:0 8px 0 #e3dcf5;}
+  #traceCanvas{width:min(320px,80vw); height:min(320px,80vw); border-radius:24px; background:#fbf9ff;
+    border:4px dashed #d9d2f0; touch-action:none; cursor:crosshair; display:block; margin:8px auto;}
+  .trace-progress{height:18px; border-radius:10px; background:#f1edff; max-width:320px; margin:10px auto 4px; overflow:hidden;}
+  .trace-fill{height:100%; width:0%; border-radius:10px; background:linear-gradient(90deg,#ffc93c,#ff6fa5); transition:width .2s;}
+  .trace-hint{font-size:17px; color:#9a8fc4; margin-top:8px;}
+  .mini-btn{border:none; cursor:pointer; font-family:inherit; font-size:17px; font-weight:bold; border-radius:20px;
+    padding:10px 18px; color:#fff; background:var(--purple); box-shadow:0 4px 0 #8f6fd1; margin-top:12px;}
+  .mini-btn:active{transform:scale(.95);}
+
+  /* dynamic scene */
+  .scene-card{background:#fff; border-radius:30px; padding:22px 18px; width:min(560px,96vw); margin:0 auto; text-align:center; box-shadow:0 8px 0 #e3dcf5;}
+  .scene-top{display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:6px;}
+  .scene-actor{font-size:56px; animation:bob 2.4s ease-in-out infinite;}
+  .scene-talk{background:#fff7e0; border-radius:18px; padding:12px 16px; font-size:18px; font-weight:bold; color:#8a6d1f; max-width:340px; box-shadow:0 3px 0 #f0dfae;}
+  .stage{position:relative; height:300px; border-radius:24px; overflow:hidden; margin:12px auto; max-width:520px; touch-action:none; border:4px solid #efe9ff;}
+  .ground{position:absolute; left:0; right:0; bottom:0; height:52px; pointer-events:none;}
+  .roadline{position:absolute; left:0; right:0; bottom:22px; height:6px; pointer-events:none;
+    background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 52px); animation:roadMove .5s linear infinite;}
+  @keyframes roadMove{to{background-position:-52px 0;}}
+  .strip{position:absolute; left:0; right:0; bottom:46px; height:64px; overflow:hidden; pointer-events:none;}
+  .strip-inner{display:flex; align-items:flex-end; gap:36px; font-size:42px; white-space:nowrap; width:max-content; animation:scrollX 9s linear infinite;}
+  .strip.fast .strip-inner{animation-duration:4.5s;}
+  @keyframes scrollX{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .cloud{position:absolute; font-size:38px; opacity:.92; pointer-events:none; animation:drift linear infinite;}
+  @keyframes drift{from{left:104%;}to{left:-16%;}}
+  .rain{position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(120,170,255,.4) 14px 17px);
+    animation:rainMove .45s linear infinite;}
+  @keyframes rainMove{from{background-position:0 0;}to{background-position:-40px 60px;}}
+  .tw{position:absolute; color:#ffe9a8; pointer-events:none; animation:twinkle 1.6s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:.25; transform:scale(.8);}50%{opacity:1; transform:scale(1.2);}}
+  .fire{position:absolute; font-size:50px; pointer-events:none; animation:flick .5s ease-in-out infinite alternate; z-index:3;}
+  @keyframes flick{from{transform:scale(1) rotate(-2deg); filter:brightness(1);}to{transform:scale(1.12) rotate(2deg); filter:brightness(1.3);}}
+  .glow{position:absolute; width:140px; height:140px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle,rgba(255,180,60,.55),transparent 70%); animation:flick .7s ease-in-out infinite alternate;}
+  .camper{position:absolute; width:42px; height:42px; z-index:3; animation:bob 2.8s ease-in-out infinite;}
+  .deco{position:absolute; pointer-events:none; font-size:36px; opacity:.95;}
+  .big-actor{position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); font-size:92px; z-index:4; animation:bob 2.4s ease-in-out infinite;}
+  .big-actor.over{filter:drop-shadow(0 0 14px #ffc93c);}
+  .big-actor.chomp{animation:yay .5s ease;}
+  .big-actor.no{animation:shake .4s ease;}
+  .actor-say{position:absolute; left:50%; top:8px; transform:translateX(-50%); background:#fff; border-radius:14px;
+    padding:6px 14px; font-weight:bold; font-size:17px; color:#8a6d1f; opacity:0; transition:opacity .2s; z-index:6; box-shadow:0 3px 8px rgba(0,0,0,.15); white-space:nowrap;}
+  .actor-say.show{opacity:1;}
+  .jeep{position:absolute; left:12px; bottom:30px; width:112px; height:96px; z-index:4; animation:jeepBounce .55s ease-in-out infinite;}
+  @keyframes jeepBounce{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-6px) rotate(1.5deg);}}
+  .jeep .car{font-size:64px; position:absolute; bottom:0; left:0; transform:scaleX(-1); line-height:1;}
+  .jeep img{position:absolute; top:-4px; left:36px; width:44px; height:44px;}
+  .jeep.hop{animation:hop .5s ease;}
+  @keyframes hop{0%,100%{transform:translateY(0);}40%{transform:translateY(-28px) rotate(-4deg);}}
+  .dust{position:absolute; left:-18px; bottom:2px; font-size:28px; animation:dustPuff 1s ease-out infinite;}
+  @keyframes dustPuff{0%{opacity:.85; transform:translateX(0) scale(.6);}100%{opacity:0; transform:translateX(-26px) scale(1.5);}}
+  .bus{position:absolute; left:10px; bottom:32px; width:100px; height:88px; z-index:4; animation:jeepBounce .8s ease-in-out infinite;}
+  .bus .car{font-size:56px; position:absolute; bottom:0; left:0; line-height:1;}
+  .bus img{position:absolute; top:-2px; left:30px; width:40px; height:40px;}
+  .mover{position:absolute; left:0; top:0; border:none; background:none; cursor:pointer; font-family:inherit;
+    text-align:center; padding:4px; touch-action:none; z-index:5; line-height:1;}
+  .mover .carrier{display:block; font-size:32px;}
+  .mover .cargo{display:block; font-size:44px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.22));}
+  .mover.firefly .cargo{filter:drop-shadow(0 0 8px #ffe97a) drop-shadow(0 0 16px #ffd23c);}
+  .mover.wrong{animation:shake .4s ease;}
+  .mover.got{animation:gotPop .45s ease forwards; pointer-events:none;}
+  @keyframes gotPop{to{transform:scale(1.9); opacity:0;}}
+  .pal{position:absolute; border:none; cursor:grab; font-family:inherit; font-size:44px; background:rgba(255,255,255,.82);
+    border-radius:18px; padding:8px 10px; box-shadow:0 4px 0 rgba(0,0,0,.12); touch-action:none;
+    user-select:none; -webkit-user-select:none; animation:bob 2.2s ease-in-out infinite; z-index:5; line-height:1;}
+  .pal:nth-child(odd){animation-delay:.5s;}
+  .pal.got{opacity:.25; pointer-events:none; transform:scale(.8);}
+  .pal.dragging{opacity:.35;}
+  .basket{display:flex; align-items:center; justify-content:center; gap:12px; background:#f1edff;
+    border:4px dashed #b28dff; border-radius:24px; padding:12px; margin:10px auto; max-width:420px; transition:all .15s;}
+  .basket-emoji{font-size:48px;}
+  .basket-slots{display:flex; gap:10px;}
+  .slot{width:54px; height:54px; border-radius:14px; background:#fff; border:3px dashed #c9bff0;
+    display:flex; align-items:center; justify-content:center; font-size:32px; transition:all .2s;}
+  .slot.filled{background:#fff3c4; border:3px solid var(--yellow); animation:yay .4s ease;}
+  .drag-ghost{position:fixed; z-index:120; font-size:58px; pointer-events:none; transform:translate(-50%,-60%); filter:drop-shadow(0 6px 8px rgba(0,0,0,.25));}
+  /* A/B 两幕增强场景 */
+  .tree{position:absolute; left:5%; bottom:44px; font-size:112px; cursor:pointer; z-index:3; transform-origin:50% 100%;
+    animation:sway 3.2s ease-in-out infinite; filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));}
+  @keyframes sway{0%,100%{transform:rotate(-2deg);}50%{transform:rotate(2.5deg);}}
+  .tree.shake{animation:treeShake .5s ease;}
+  @keyframes treeShake{0%,100%{transform:rotate(0);}20%{transform:rotate(-7deg);}45%{transform:rotate(6deg);}70%{transform:rotate(-4deg);}}
+  .tree-hint{position:absolute; left:4%; bottom:176px; background:#fff; border-radius:14px; padding:6px 10px; font-size:14px;
+    font-weight:700; color:#7a5cff; box-shadow:0 3px 8px rgba(0,0,0,.15); z-index:6; animation:bob 1.6s ease-in-out infinite;}
+  .hang{position:absolute; font-size:34px; z-index:4; pointer-events:none; animation:hangBob 1.8s ease-in-out infinite;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.2));}
+  @keyframes hangBob{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-5px) rotate(4deg);}}
+  .fallfruit{position:absolute; font-size:40px; z-index:5; cursor:grab; filter:drop-shadow(0 3px 4px rgba(0,0,0,.2));}
+  .fallfruit.landed{animation:fruitBob 1.5s ease-in-out infinite;}
+  .fallfruit.dragging{opacity:.35;}
+  .fallfruit.got{opacity:.25; pointer-events:none; transform:scale(.8);}
+  @keyframes fruitBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .leaf{position:absolute; font-size:20px; pointer-events:none; z-index:2;}
+  .butterfly{position:absolute; font-size:26px; pointer-events:none; z-index:2;}
+  .wave{position:absolute; left:-10%; right:-10%; bottom:40px; height:40px; font-size:30px; letter-spacing:-6px;
+    white-space:nowrap; overflow:hidden; pointer-events:none; animation:waveMove 4s linear infinite; z-index:2;}
+  .wave.wave2{bottom:26px; opacity:.7; animation-duration:6s; animation-direction:reverse;}
+  @keyframes waveMove{from{transform:translateX(0);}to{transform:translateX(-60px);}}
+  .crab{position:absolute; bottom:38px; font-size:30px; pointer-events:none; z-index:3;}
+  .gull{font-size:26px;}
+  .mover.float .cargo{font-size:42px;}
+  .splash{position:absolute; font-size:30px; pointer-events:none; z-index:7; animation:splashUp .6s ease forwards;}
+  @keyframes splashUp{from{opacity:1; transform:translateY(0);}to{opacity:0; transform:translateY(-26px);}}
+  .beach-sis{position:absolute; right:16px; bottom:104px; width:44px; height:44px; border-radius:50%; border:3px solid #fff;
+    object-fit:cover; z-index:4; animation:bob 2.2s ease-in-out infinite;}
+  .beach-fam{position:absolute; width:42px; height:42px; border-radius:50%; border:3px solid #fff; object-fit:cover;
+    z-index:6; animation:yay .6s ease;}
+  .sandpile{position:absolute; border:none; cursor:pointer; z-index:5; width:96px; height:46px;
+    border-radius:48px 48px 10px 10px; background:#ecd39c; box-shadow:inset 0 -8px 0 rgba(0,0,0,.08);
+    animation:pulse 1.6s ease-in-out infinite;}
+  .castle{position:absolute; font-size:76px; transition:transform .3s ease, opacity .3s ease; pointer-events:none;
+    z-index:4; transform-origin:50% 100%;}
+  .flash{position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:9;}
+  .flash.on{animation:flashA .65s ease;}
+  @keyframes flashA{0%{opacity:0;}30%{opacity:.9;}100%{opacity:0;}}
+  .scene-hint{font-size:17px; color:#9a8fc4; margin-top:10px;}
+  #honkBtn{background:var(--yellow); box-shadow:0 4px 0 #d9a520; color:#7a5b00; margin-top:4px;}
+
+  /* spell */
+  .spell-card{background:#fff; border-radius:30px; padding:26px 20px; width:min(520px,96vw); margin:0 auto; text-align:center; box-shadow:0 8px 0 #e3dcf5;}
+  .spell-emoji{font-size:72px; animation:bob 2.4s ease-in-out infinite;}
+  .spell-tiles{display:flex; gap:8px; justify-content:center; margin:16px 0; flex-wrap:wrap;}
+  .tile{width:52px; height:60px; border-radius:14px; background:#f1edff; display:flex; align-items:center; justify-content:center;
+    font-size:38px; font-weight:bold; color:#6b5fa8;}
+  .tile.blank{background:#fff; border:4px dashed var(--pink); color:var(--pink);}
+  .tile.blank.filled{background:#d9f7e5; border:4px solid var(--green); color:#3fae68; animation:yay .5s ease;}
+  .tile.gap{background:transparent; width:20px;}
+  .spell-opts{display:flex; gap:16px; justify-content:center; margin-top:8px;}
+  .spell-opt{border:none; cursor:pointer; font-family:inherit; width:84px; height:84px; border-radius:24px;
+    font-size:48px; font-weight:bold; color:#fff; box-shadow:0 6px 0 rgba(0,0,0,.18); transition:transform .12s;}
+  .spell-opt:hover{transform:scale(1.08);}
+  .spell-opt.wrong{background:#c9c3dd!important; color:#8f88ad; animation:shake .4s ease; pointer-events:none;}
+  .spell-hint{font-size:17px; color:#9a8fc4; margin-top:14px;}
+
+  /* gate */
+  .gate-card{background:#fff; border-radius:30px; padding:26px 20px; width:min(520px,96vw); margin:0 auto; text-align:center; box-shadow:0 8px 0 #e3dcf5;}
+  .gate-door{font-size:80px; line-height:1.2;}
+  .gate-tip{font-size:21px; color:#8b7fb8; margin:8px 0 14px;}
+  .gate-say{border:none; cursor:pointer; font-family:inherit; font-size:18px; font-weight:bold; background:var(--blue); color:#fff;
+    border-radius:24px; padding:10px 22px; box-shadow:0 4px 0 #3d7fd1; margin-bottom:18px;}
+  .gate-say:active{transform:scale(.95);}
+  .options{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:440px; margin:0 auto;}
+  .opt-btn{border:none; cursor:pointer; font-family:inherit; border-radius:24px; font-size:60px; font-weight:bold;
+    padding:20px 0; color:#fff; box-shadow:0 6px 0 rgba(0,0,0,.18); transition:transform .12s;}
+  .opt-btn:hover{transform:scale(1.05);}
+  .opt-btn:active{transform:translateY(4px);}
+  .opt-btn.correct{background:var(--green)!important; animation:yay .5s ease;}
+  .opt-btn.wrong{background:#c9c3dd!important; color:#8f88ad; animation:shake .4s ease; pointer-events:none;}
+  @keyframes yay{0%{transform:scale(1);}40%{transform:scale(1.18) rotate(3deg);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+
+  /* done: family celebration */
+  .result-card{background:#fff; border-radius:30px; max-width:520px; margin:20px auto; padding:30px 24px; text-align:center; box-shadow:0 8px 0 #e3dcf5;}
+  .family-cheer{display:flex; gap:14px; justify-content:center; margin-bottom:8px;}
+  .family-cheer img{animation:bounce 1s ease-in-out infinite;}
+  .family-cheer img:nth-child(2){animation-delay:.15s;}
+  .family-cheer img:nth-child(3){animation-delay:.3s;}
+  .family-cheer img:nth-child(4){animation-delay:.45s;}
+  .cheer-line{font-size:19px; font-weight:bold; color:#8a6d1f; background:#fff7e0; border-radius:16px; padding:10px 14px; margin:8px auto; max-width:360px; box-shadow:0 3px 0 #f0dfae;}
+  .result-emoji{font-size:80px;}
+  .result-title{font-size:28px; font-weight:bold; margin:10px 0 6px;}
+  .result-score{font-size:22px; color:#e8a200; margin-bottom:20px;}
+  .result-btns{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .result-btn{border:none; cursor:pointer; font-family:inherit; font-size:21px; font-weight:bold; border-radius:26px; padding:14px 26px; color:#fff; transition:transform .1s;}
+  .result-btn:active{transform:scale(.95);}
+  .result-btn.again{background:var(--green); box-shadow:0 5px 0 #3fae68;}
+  .result-btn.home{background:var(--blue); box-shadow:0 5px 0 #3d7fd1;}
+
+  /* practice quiz */
+  .progress{display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap;}
+  .dot{width:30px; height:30px; border-radius:50%; background:#fff; box-shadow:0 3px 0 #d9d2f0; display:flex; align-items:center; justify-content:center; font-size:17px;}
+  .dot.done{background:#ffe9a8;}
+  .quiz-tip{text-align:center; font-size:22px; margin-bottom:12px; color:#8b7fb8;}
+  .prompt-area{text-align:center; margin-bottom:22px; min-height:120px;}
+  .speaker-btn{border:none; cursor:pointer; width:120px; height:120px; border-radius:50%;
+    background:linear-gradient(145deg,#5aa9ff,#7f6fff); font-size:58px; color:#fff;
+    box-shadow:0 7px 0 #3d7fd1; transition:transform .1s; animation:pulse 1.6s infinite;}
+  .speaker-btn:active{transform:translateY(4px); box-shadow:0 3px 0 #3d7fd1;}
+  .case-prompt{display:inline-flex; align-items:center; justify-content:center; width:120px; height:120px; border-radius:26px;
+    background:#fff; font-size:76px; font-weight:bold; color:var(--purple); box-shadow:0 6px 0 #d9d2f0;}
+
+  /* mascot: the little boy */
+  .mascot{position:fixed; left:14px; bottom:14px; z-index:60; display:flex; align-items:flex-end; gap:8px; pointer-events:none;}
+  .mascot img{animation:bob 2.6s ease-in-out infinite;}
+  .bubble{background:#fff; border-radius:18px; padding:10px 16px; font-size:18px; font-weight:bold;
+    box-shadow:0 4px 12px rgba(0,0,0,.12); opacity:0; transform:translateY(8px); transition:all .25s; max-width:230px;}
+  .bubble.show{opacity:1; transform:translateY(0);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<header>
+  <button class="home-btn hidden" id="homeBtn" title="回主页">🏠</button>
+  <div class="stars-badge">⭐ <span id="starCount">0</span></div>
+</header>
+<main>
+  <div id="stepBar"></div>
+
+  <!-- 主页 -->
+  <section class="screen active" id="screen-home">
+    <h1 class="big-title">ABC 字母乐园</h1>
+    <p class="subtitle" id="homeSub"></p>
+    <div class="family-strip">
+      <div class="family-member"><img class="av av-md" data-av="boy" alt="小勇士">小勇士</div>
+      <div class="family-member"><img class="av av-md" data-av="sis" alt="姐姐老师">姐姐老师</div>
+      <div class="family-member"><img class="av av-md" data-av="dad" alt="爸爸">爸爸</div>
+      <div class="family-member"><img class="av av-md" data-av="mom" alt="妈妈">妈妈</div>
+    </div>
+    <button class="continue-btn" id="continueBtn">🚀 开始冒险</button>
+    <div class="map-wrap">
+      <div class="map-title">🗺️ 字母冒险地图 · 一关认识一位新朋友</div>
+      <div class="map-path" id="mapPath"></div>
+    </div>
+    <div class="mode-list">
+      <button class="mode-btn m2" id="modeListen">
+        <span class="mode-emoji">👂</span>
+        <span><span class="mode-name">听音找字母</span><div class="mode-desc">练习场 · 听发音，找字母</div></span>
+      </button>
+      <button class="mode-btn m3" id="modeMatch">
+        <span class="mode-emoji">👯</span>
+        <span><span class="mode-name">大小写配对</span><div class="mode-desc">练习场 · 帮字母找双胞胎</div></span>
+      </button>
+    </div>
+    <p class="parent-tip">👨‍👩‍👧 每关 5 步：专属叫醒小游戏 → 主题魔法画笔 → 动态场景 → 拼单词 → 开字母门，26 关场景玩法全不重样</p>
+  </section>
+
+  <!-- 第1步：姐姐教字母 -->
+  <section class="screen" id="screen-meet">
+    <h2 class="screen-title" id="meetTitle"></h2>
+    <div class="teacher-row">
+      <img class="av av-md" data-av="sis" alt="姐姐老师">
+      <div class="teacher-talk" id="meetTalk"></div>
+    </div>
+    <div class="level-card" id="meetCard">
+      <div id="meetDeco"></div>
+      <div class="level-letter sleeping" id="mLetter" title="点我挠痒痒"><span id="mLetterTxt">Aa</span><span class="wake-zzz" id="wakeZzz">💤</span></div>
+      <div class="wake-bed" id="wakeBed"></div>
+      <div class="wake-face" id="wakeFace">😴</div>
+      <div class="wake-dots" id="wakeDots"><div class="wake-dot"></div><div class="wake-dot"></div><div class="wake-dot"></div></div>
+      <div class="wake-props" id="wakeProps"></div>
+      <div class="wake-hint" id="wakeHint">字母朋友在睡觉，点它 3 下挠痒痒叫醒它！</div>
+      <div class="word-part hidden" id="wordPart">
+        <div class="level-emoji" id="mEmoji" title="点我跳一跳">🍎</div>
+        <div class="level-word" id="mWord">apple</div>
+        <div class="level-cn" id="mCn">苹果</div>
+        <div class="sound-row">
+          <button class="sound-btn s1" id="mSayLetter">🔊 读字母</button>
+          <button class="sound-btn s2" id="mSayWord">🔊 读单词</button>
+        </div>
+        <button class="go-btn" id="goTraceBtn">我学会啦，去描一描 ✏️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第2步：描字母 -->
+  <section class="screen" id="screen-trace">
+    <h2 class="screen-title" id="traceTitle"></h2>
+    <div class="trace-card">
+      <div class="teacher-row">
+        <img class="av av-sm" data-av="sis" alt="姐姐老师">
+        <div class="teacher-talk" id="traceTalk">用手指或鼠标，沿着灰色字母描一描！</div>
+      </div>
+      <div class="brush-row" id="brushRow"></div>
+      <div class="trace-wrap" id="traceWrap">
+        <div class="trace-deco" id="traceDeco"></div>
+        <canvas id="traceCanvas" width="320" height="320"></canvas>
+        <div class="trace-bubble" id="traceBubble"></div>
+      </div>
+      <div class="trace-progress"><div class="trace-fill" id="traceFill"></div></div>
+      <div class="trace-hint" id="traceHint">选一支魔法画笔，给字母宝宝挠痒痒！</div>
+      <button class="mini-btn" id="traceReset">🧽 擦掉重描</button>
+    </div>
+  </section>
+
+  <!-- 第3步：动态互动场景 -->
+  <section class="screen" id="screen-scene">
+    <h2 class="screen-title" id="sceneTitle"></h2>
+    <div class="scene-card">
+      <div class="scene-top">
+        <div class="scene-actor" id="sceneActor">🐼</div>
+        <div class="scene-talk" id="sceneTalk"></div>
+      </div>
+      <div class="stage" id="sceneStage"></div>
+      <div class="basket" id="sceneTray">
+        <img class="av av-sm" data-av="boy" alt="小勇士">
+        <span class="basket-emoji" id="trayEmoji">🧺</span>
+        <div class="basket-slots" id="sceneSlots"></div>
+      </div>
+      <button class="mini-btn" id="honkBtn" style="display:none">🎺 按喇叭，出发！</button>
+      <div class="scene-hint" id="sceneHint"></div>
+    </div>
+  </section>
+
+  <!-- 第4步：拼单词 -->
+  <section class="screen" id="screen-spell">
+    <h2 class="screen-title" id="spellTitle"></h2>
+    <div class="spell-card">
+      <div class="teacher-row">
+        <img class="av av-sm" data-av="sis" alt="姐姐老师">
+        <div class="teacher-talk">单词的第一个字母宝宝躲起来了，把它找回来！</div>
+      </div>
+      <div class="spell-emoji" id="spellEmoji">🍎</div>
+      <div class="spell-tiles" id="spellTiles"></div>
+      <div class="spell-opts" id="spellOpts"></div>
+      <div class="spell-hint" id="spellHint"></div>
+    </div>
+  </section>
+
+  <!-- 第5步：字母门 -->
+  <section class="screen" id="screen-gate">
+    <h2 class="screen-title" id="gateTitle"></h2>
+    <div class="gate-card">
+      <div class="gate-door" id="gateDoor">🚪✨</div>
+      <p class="gate-tip">最后一关！字母门要考考你：<br>刚才的字母宝宝藏在哪里？点中它，大门就打开啦！</p>
+      <button class="gate-say" id="gateSay">🔊 再听一次</button>
+      <div class="options" id="gateOptions"></div>
+    </div>
+  </section>
+
+  <!-- 通关：全家庆祝 -->
+  <section class="screen" id="screen-done">
+    <div class="result-card">
+      <div class="family-cheer">
+        <img class="av av-md" data-av="dad" alt="爸爸">
+        <img class="av av-md" data-av="mom" alt="妈妈">
+        <img class="av av-lg" data-av="boy" alt="小勇士">
+        <img class="av av-md" data-av="sis" alt="姐姐">
+      </div>
+      <div class="cheer-line" id="cheerLine"></div>
+      <div class="result-emoji" id="doneEmoji">🎉</div>
+      <div class="result-title" id="doneTitle"></div>
+      <div class="result-score" id="doneScore"></div>
+      <div class="result-btns">
+        <button class="result-btn again" id="nextLevelBtn">下一位朋友 ➡</button>
+        <button class="result-btn home" id="doneHomeBtn">🗺️ 看地图</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 练习场答题 -->
+  <section class="screen" id="screen-quiz">
+    <h2 class="screen-title" id="quizTitle"></h2>
+    <div class="progress" id="progress"></div>
+    <p class="quiz-tip" id="quizTip"></p>
+    <div class="prompt-area" id="promptArea"></div>
+    <div class="options" id="options"></div>
+  </section>
+
+  <!-- 练习场结果 -->
+  <section class="screen" id="screen-result">
+    <div class="result-card">
+      <div class="result-emoji" id="resultEmoji">🏆</div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-btns">
+        <button class="result-btn again" id="againBtn">🔄 再玩一次</button>
+        <button class="result-btn home" id="resultHomeBtn">🏠 回主页</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="mascot">
+  <img class="av av-sm" data-av="boy" alt="小勇士">
+  <div class="bubble" id="bubble"></div>
+</div>
+
+<script>
+"use strict";
+/* ================= 头像 ================= */
+const AV = {
+  boy:"data:image/jpeg;base64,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",
+  sis:"data:image/jpeg;base64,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",
+  dad:"data:image/jpeg;base64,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",
+  mom:"data:image/jpeg;base64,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"
+};
+document.querySelectorAll("[data-av]").forEach(img=>{ img.src = AV[img.dataset.av]; });
+
+/* ================= 数据 ================= */
+const LETTERS = [
+  ["A","apple","🍎","苹果"],["B","banana","🍌","香蕉"],["C","cat","🐱","小猫"],
+  ["D","dog","🐶","小狗"],["E","elephant","🐘","大象"],["F","fish","🐟","小鱼"],
+  ["G","giraffe","🦒","长颈鹿"],["H","hat","🎩","帽子"],["I","ice cream","🍦","冰淇淋"],
+  ["J","juice","🧃","果汁"],["K","kite","🪁","风筝"],["L","lion","🦁","狮子"],
+  ["M","moon","🌙","月亮"],["N","nose","👃","鼻子"],["O","orange","🍊","橙子"],
+  ["P","pig","🐷","小猪"],["Q","queen","👑","女王"],["R","rabbit","🐰","兔子"],
+  ["S","sun","☀️","太阳"],["T","tiger","🐯","老虎"],["U","umbrella","☂️","雨伞"],
+  ["V","violin","🎻","小提琴"],["W","whale","🐳","鲸鱼"],["X","xylophone","🎶","木琴"],
+  ["Y","yo-yo","🪀","悠悠球"],["Z","zebra","🦓","斑马"]
+];
+/* 第1步专属叫醒场景：m=玩法(tickle挠痒/feed拖喂/uncover点掉遮挡/knock敲门/catch接飘浮物) p=道具 */
+const WAKES = [
+ {title:"苹果敲门叫醒", m:"knock", p:"🍎", sky:["#eafbe0","#fdfef2"], deco:["🌳","🌼","🍃"], bed:"🍃",
+  t0:"嘘——字母 A 睡在大苹果里，呼噜打得苹果一抖一抖！", hint:"轻轻敲大苹果 3 下，把字母 A 敲出来！",
+  m1:"咚！苹果晃了晃，里面传来声音：谁呀？", m2:"咚咚！苹果裂开一条缝啦，再敲一下！", up:"咔嚓！我从苹果里蹦出来啦！我是字母 A！"},
+ {title:"剥开香蕉被被", m:"uncover", p:"🍌", sky:["#d8f3ff","#fffbe8"], deco:["🏖️","🌴","🐚"], bed:"🏖️",
+  t0:"字母 B 盖着三层香蕉皮被被睡大觉，口水都流出来啦！", hint:"轻轻点掉 3 层香蕉皮被被，叫醒字母 B！",
+  m1:"剥掉一层啦，B 咂咂嘴：好香呀…", m2:"还剩最后一层，B 的眼睛眨了眨！", up:"哇，好亮呀！我是字母 B！"},
+ {title:"羽毛挠痒痒", m:"tickle", p:"🪶", sky:["#ffe9f2","#fff7fa"], deco:["🧶","🐾","🪴"], bed:"🧶",
+  t0:"字母 C 蜷在毛线球窝里睡觉，尾巴一甩一甩！", hint:"用羽毛 🪶 点字母 C 3 下，挠它痒痒！",
+  m1:"喵呜…谁用羽毛挠我呀？", m2:"咯咯…好痒呀，我要醒啦！", up:"喵～我是字母 C！"},
+ {title:"骨头香味叫醒", m:"feed", p:"🦴", sky:["#fff0d8","#fffaf0"], deco:["🐶","🎾","🐾"], bed:"🐾",
+  t0:"字母 D 做梦都在啃骨头，肚子咕咕叫！", hint:"把 3 根骨头 🦴 拖到字母 D 嘴边，香味叫醒它！",
+  m1:"闻一闻…好香！再来一根！", m2:"口水都流出来啦，最后一根！", up:"汪汪！吃饱啦！我是字母 D！"},
+ {title:"水花洗脸清醒", m:"catch", p:"💦", sky:["#e0f4ff","#f6fcff"], deco:["🐘","🌴","🚿"], bed:"🌴",
+  t0:"天气好热，字母 E 热得迷迷糊糊起不来！", hint:"点住 3 朵飘来的小水花 💦，给字母 E 洗把脸！",
+  m1:"哗啦～凉快多啦！", m2:"再洗一下就精神啦！", up:"哇，好清爽！我是字母 E！"},
+ {title:"戳泡泡找字母", m:"uncover", p:"🫧", sky:["#cfeeff","#eefaff"], deco:["🐠","🪸","🐚"], bed:"🪸",
+  t0:"字母 F 潜到水底睡大觉，吐了三个大泡泡把自己藏起来！", hint:"点破 3 个大泡泡 🫧，找到字母 F！",
+  m1:"啵！泡泡破了一个！", m2:"最后一个泡泡，F 就在里面！", up:"哗啦！我浮出水面啦！我是字母 F！"},
+ {title:"敲敲树洞门", m:"knock", p:"🌳", sky:["#e8f7d8","#fbffe9"], deco:["🦒","🍃","🌼"], bed:"🌳",
+  t0:"字母 G 睡在高高的大树洞里，长颈鹿都够不着！", hint:"敲敲大树 🌳 3 下，让树洞里的字母 G 探出头！",
+  m1:"树洞里有声音：再敲敲～", m2:"G 探出半个头啦！", up:"我伸长脖子出来啦！我是字母 G！"},
+ {title:"魔术帽变字母", m:"uncover", p:"🎩", sky:["#efe6ff","#faf5ff"], deco:["🪄","🎪","✨"], bed:"🎪",
+  t0:"魔术师把字母 H 藏进帽子里睡着啦！", hint:"点掉 3 顶魔术帽 🎩，把字母 H 变出来！",
+  m1:"帽子里是羽毛？不是 H！", m2:"最后一顶帽子在动！", up:"当当当！字母 H 变出来啦！"},
+ {title:"樱桃冰淇淋能量", m:"feed", p:"🍒", sky:["#ffe9f0","#fff8f0"], deco:["🍦","🍬","🍨"], bed:"🍨",
+  t0:"字母 I 是冰淇淋宝宝，太阳晒得快化啦，没力气醒来！", hint:"把 3 颗樱桃 🍒 拖给字母 I，补补能量！",
+  m1:"樱桃真甜，凉快一点啦！", m2:"最后一颗，I 要站起来啦！", up:"冰冰凉凉精神啦！我是字母 I！"},
+ {title:"草莓果汁加油", m:"catch", p:"🍓", sky:["#ffe6ea","#fff6f0"], deco:["🧃","🍇","🍊"], bed:"🧃",
+  t0:"字母 J 躲在果汁盒里，空空的没力气！", hint:"点住 3 颗飞来的草莓 🍓，给字母 J 加满果味！",
+  m1:"咕嘟咕嘟，草莓味来啦！", m2:"再加一颗就满杯啦！", up:"咕嘟！满杯能量！我是字母 J！"},
+ {title:"送风起飞", m:"catch", p:"🍃", sky:["#dff2ff","#f4fbff"], deco:["🪁","☁️","💨"], bed:"☁️",
+  t0:"字母 K 躺在风筝上睡着了，没有风飞不起来！", hint:"点住 3 片风叶子 🍃，送字母 K 起飞！",
+  m1:"呼～风筝晃了晃！", m2:"风大啦，K 睁开眼睛啦！", up:"起飞喽！我是字母 K！"},
+ {title:"挠挠狮子鬃毛", m:"tickle", p:"🦁", sky:["#fff0d0","#fffaf0"], deco:["🦁","🌾","☀️"], bed:"🌾",
+  t0:"字母 L 睡在狮子的鬃毛里，软软的像枕头！", hint:"点字母 L 3 下挠痒痒，小心狮子也怕痒！",
+  m1:"吼呜…谁在挠我？", m2:"哈哈哈，狮子笑出眼泪啦！", up:"吼——！我是字母 L！"},
+ {title:"拨云见月光", m:"uncover", p:"☁️", sky:["#2a2a5e","#4a3a78"], deco:["🌙","⭐","🌟"], bed:"🌙",
+  t0:"夜晚，字母 M 躲在云朵后面睡大觉，月光都照不到它！", hint:"点掉 3 朵云 ☁️，让月光照醒字母 M！",
+  m1:"月光照进来一条缝～", m2:"M 打了个哈欠，快醒啦！", up:"月亮出来啦！我是字母 M！"},
+ {title:"挠鼻子打喷嚏", m:"tickle", p:"👃", sky:["#e8f4ff","#f8fbff"], deco:["🌸","🍯","🤧"], bed:"🤧",
+  t0:"字母 N 感冒鼻塞，呼噜呼噜睡不踏实！", hint:"挠挠字母 N 的小鼻子 3 下，打个喷嚏就通啦！",
+  m1:"嗯…鼻子好痒…", m2:"啊…啊…要打喷嚏啦！", up:"阿——嚏！鼻子通啦！我是字母 N！"},
+ {title:"敲敲橙子门", m:"knock", p:"🍊", sky:["#fff0d8","#fffaf0"], deco:["🍊","🌳","🌞"], bed:"🍃",
+  t0:"字母 O 睡在圆滚滚的橙子里，橙子还一摇一摇！", hint:"敲敲大橙子 🍊 3 下，把字母 O 敲出来！",
+  m1:"橙子滚了滚：谁敲门呀？", m2:"橙子皮裂开啦，好香！", up:"噗！我从橙子里滚出来啦！我是字母 O！"},
+ {title:"西瓜香味叫醒", m:"feed", p:"🍉", sky:["#ffe9ee","#fff8f4"], deco:["🐷","🌾","🍉"], bed:"🍉",
+  t0:"字母 P 和小猪一起睡午觉，睡得香喷喷！", hint:"把 3 块西瓜 🍉 拖到字母 P 嘴边，香味叫醒它！",
+  m1:"哼唧哼唧…西瓜真甜！", m2:"最后一块，P 吧唧吧唧嘴！", up:"哼唧！吃饱睡醒啦！我是字母 P！"},
+ {title:"敲敲城堡大门", m:"knock", p:"🚪", sky:["#f0e8ff","#faf6ff"], deco:["🏰","👑","🌹"], bed:"🏰",
+  t0:"字母 Q 睡在女王的城堡里，大门关得紧紧的！", hint:"敲敲城堡大门 🚪 3 下，卫兵才开门！",
+  m1:"卫兵问：谁呀？再敲敲！", m2:"大门吱呀开了一条缝！", up:"女王请我出来啦！我是字母 Q！"},
+ {title:"胡萝卜咔嚓醒", m:"feed", p:"🥕", sky:["#fff0e0","#fffaf2"], deco:["🐰","🥬","🌷"], bed:"🥕",
+  t0:"字母 R 和小兔睡在胡萝卜田里，耳朵耷拉着！", hint:"把 3 根胡萝卜 🥕 拖给字母 R，咔嚓声叫醒它！",
+  m1:"咔嚓咔嚓，好脆呀！", m2:"最后一根，R 的耳朵竖起来啦！", up:"蹦蹦跳！我是字母 R！"},
+ {title:"擦雾见太阳", m:"uncover", p:"🌫️", sky:["#e8eef5","#f8fafc"], deco:["🌤️","🌻","🐦"], bed:"🌤️",
+  t0:"早晨雾蒙蒙，字母 S 太阳被雾挡住，亮不起来！", hint:"点掉 3 团雾 🌫️，让字母 S 发光！",
+  m1:"雾散了一点，天亮啦！", m2:"S 露出半边笑脸！", up:"阳光灿灿！我是字母 S！"},
+ {title:"挠挠老虎尾巴", m:"tickle", p:"🐯", sky:["#ffeed8","#fff8ee"], deco:["🐯","🌿","🌴"], bed:"🌿",
+  t0:"字母 T 抱着老虎尾巴睡觉，尾巴甩呀甩！", hint:"点字母 T 3 下挠痒痒，老虎尾巴会甩起来！",
+  m1:"嗷呜？尾巴好痒！", m2:"哈哈哈，老虎打滚啦！", up:"嗷呜——！我是字母 T！"},
+ {title:"接雨点撑伞", m:"catch", p:"💧", sky:["#d8e4f0","#f0f5fa"], deco:["☂️","🌧️","🌈"], bed:"🌧️",
+  t0:"下雨啦，字母 U 雨伞收着淋湿了，缩成一团！", hint:"点住 3 滴雨点 💧，帮字母 U 撑开伞！",
+  m1:"滴答！雨伞张开一点点！", m2:"再挡一滴，U 就干爽啦！", up:"哗——伞开啦！我是字母 U！"},
+ {title:"音符调音叫醒", m:"catch", p:"🎵", sky:["#f4e8ff","#fbf5ff"], deco:["🎻","🎼","🌹"], bed:"🎼",
+  t0:"字母 V 是小提琴，睡着了就发不出声音！", hint:"点住 3 个飘来的音符 🎵，给字母 V 调音！",
+  m1:"叮～有一个音啦！", m2:"再调一个音就好听啦！", up:"啦——琴声响啦！我是字母 V！"},
+ {title:"拨开海浪换气", m:"uncover", p:"🌊", sky:["#cfe8ff","#eef7ff"], deco:["🐳","⛵","🐚"], bed:"🌊",
+  t0:"字母 W 鲸鱼潜到海底睡觉，好久没换气啦！", hint:"点掉 3 层海浪 🌊，让字母 W 浮上来！",
+  m1:"哗啦，拨开一层浪！", m2:"看到 W 的喷水孔啦！", up:"噗——！我浮出水面啦！我是字母 W！"},
+ {title:"琴槌叮咚叫醒", m:"knock", p:"🔨", sky:["#fff4d8","#fffbef"], deco:["🎹","🎶","✨"], bed:"🎹",
+  t0:"字母 X 是木琴，睡着就不响，安安静静的！", hint:"用小琴槌 🔨 敲 3 下，叮叮咚咚叫醒字母 X！",
+  m1:"叮！一个音醒了一半！", m2:"叮咚！X 的眼睛眨了眨！", up:"叮叮咚咚！我是字母 X！"},
+ {title:"挠痒重新转", m:"tickle", p:"🪀", sky:["#ffe8e8","#fff6f6"], deco:["🪀","🌀","⭐"], bed:"🎡",
+  t0:"字母 Y 悠悠球转着转着睡着了，停在半空不动啦！", hint:"点字母 Y 3 下挠痒痒，让它重新转起来！",
+  m1:"嗡…悠悠球晃了晃！", m2:"越转越快，Y 笑啦！", up:"嗖——转起来啦！我是字母 Y！"},
+ {title:"青草早餐叫醒", m:"feed", p:"🌿", sky:["#eaf5e0","#f8fcf0"], deco:["🦓","🌾","🌳"], bed:"🦓",
+  t0:"字母 Z 斑马站着睡着了，条纹都暗暗暗的！", hint:"把 3 把青草 🌿 拖到字母 Z 嘴边，吃饱才醒！",
+  m1:"咔嚓咔嚓，青草真嫩！", m2:"最后一把，Z 的条纹都亮啦！", up:"唏律律——！我是字母 Z！"}
+];
+/* 第2步专属描红主题：name主题名 place地点 bg背景 deco装饰 brushes[名称,颜色,粒子]×3 mile1/mile2挠痒台词 done完成台词 */
+const TRACES = [
+ {name:"果园魔法画笔", place:"苹果果园", bg:["#eafbe0","#fdfef2"], deco:["🌳","🍎","🌼"],
+  brushes:[["🍎 苹果红","#ff5f6d",["🍎","✨"]],["🍃 树叶绿","#66bb6a",["🍃","🌿"]],["🌼 小花黄","#ffc93c",["🌼","🌸"]]],
+  mile1:"咯咯，苹果味的好痒！", mile2:"哈哈，我变红彤彤啦！", done:"哇！我像苹果一样红亮亮！🍎"},
+ {name:"海滩魔法画笔", place:"金色海滩", bg:["#d8f3ff","#fffbe8"], deco:["🏖️","🌴","🐚"],
+  brushes:[["🌊 海浪蓝","#4db8ff",["🌊","💧"]],["🍌 香蕉黄","#ffd93c",["🍌","✨"]],["🐚 贝壳粉","#ff9fb2",["🐚","⭐"]]],
+  mile1:"嘻嘻，海浪挠我脚丫！", mile2:"哈哈，我闻到香蕉味啦！", done:"哇！我像沙滩一样金灿灿！🏖️"},
+ {name:"毛线窝魔法画笔", place:"毛线球小窝", bg:["#ffe9f2","#fff7fa"], deco:["🧶","🐾","🛋️"],
+  brushes:[["🧶 毛线粉","#ff6fa5",["🧶","💗"]],["🐾 爪印紫","#b388ff",["🐾","✨"]],["🐟 小鱼干橙","#ffb46b",["🐟","⭐"]]],
+  mile1:"喵～毛线挠得好痒！", mile2:"呼噜呼噜，好舒服！", done:"喵！我像毛线球一样软绵绵！🧶"},
+ {name:"骨头乐园魔法画笔", place:"骨头乐园", bg:["#fff0d8","#fffaf0"], deco:["🦴","🐶","🎾"],
+  brushes:[["🦴 骨头棕","#c9a063",["🦴","✨"]],["🐶 小狗棕","#b5885a",["🐾","🦴"]],["🎾 网球绿","#a8d84a",["🎾","⭐"]]],
+  mile1:"汪！骨头笔好香呀！", mile2:"汪汪，我要摇尾巴啦！", done:"汪！我精神得像小狗！🐶"},
+ {name:"大象喷水魔法画笔", place:"大象水塘", bg:["#e0f4ff","#f6fcff"], deco:["🐘","💦","🌴"],
+  brushes:[["💦 水花蓝","#5ac8fa",["💦","💧"]],["🐘 象灰紫","#9fa8da",["🐘","✨"]],["🥜 花生棕","#d2a05a",["🥜","⭐"]]],
+  mile1:"哗啦啦，水花好凉快！", mile2:"噗——我要喷水啦！", done:"噗——！我像喷泉一样闪亮！⛲"},
+ {name:"海底泡泡魔法画笔", place:"泡泡海底", bg:["#cfeeff","#eefaff"], deco:["🐠","🫧","🪸"],
+  brushes:[["🫧 泡泡蓝","#6fd3ff",["🫧","💧"]],["🐠 珊瑚橙","#ff8a65",["🐠","✨"]],["🪸 海草绿","#4dd0a1",["🌿","🫧"]]],
+  mile1:"啵啵，泡泡挠痒痒！", mile2:"咕噜咕噜，好好玩！", done:"哗啦！我像小鱼一样滑溜溜！🐟"},
+ {name:"长脖子草原魔法画笔", place:"长颈鹿草原", bg:["#e8f7d8","#fbffe9"], deco:["🦒","🌳","☁️"],
+  brushes:[["🍃 嫩叶绿","#7cb342",["🍃","🌿"]],["🦒 斑纹黄","#f4b942",["🦒","✨"]],["☁️ 天空蓝","#81d4fa",["☁️","⭐"]]],
+  mile1:"咯咯，树叶挠我脖子！", mile2:"哈哈，我脖子更长啦！", done:"哇！我像长颈鹿一样高高亮！🦒"},
+ {name:"魔术舞台魔法画笔", place:"魔术舞台", bg:["#efe6ff","#faf5ff"], deco:["🎩","🪄","🎇"],
+  brushes:[["🎩 魔术紫","#9575cd",["🎩","✨"]],["🐰 兔子粉","#f8bbd0",["🐰","⭐"]],["🎇 烟花金","#ffca28",["🎇","🎆"]]],
+  mile1:"嘘——魔法正在发生！", mile2:"当当！快变出来啦！", done:"当当当！我像魔术一样闪亮登场！🎩"},
+ {name:"冰淇淋店魔法画笔", place:"冰淇淋小店", bg:["#ffe9f0","#fff8f0"], deco:["🍦","🍒","🍬"],
+  brushes:[["🍓 草莓粉","#ff7fa5",["🍓","💗"]],["🍫 巧克力棕","#a1887f",["🍫","✨"]],["🍦 奶油黄","#ffe082",["🍦","⭐"]]],
+  mile1:"嘻嘻，冰冰凉凉好痒！", mile2:"哈哈，我要甜化啦！", done:"哇！我像冰淇淋一样甜丝丝！🍦"},
+ {name:"果汁工厂魔法画笔", place:"果汁工厂", bg:["#ffe6ea","#fff6f0"], deco:["🧃","🍓","🍇"],
+  brushes:[["🍓 草莓红","#ff5a7a",["🍓","✨"]],["🍇 葡萄紫","#ab7ae0",["🍇","💜"]],["🍊 橙子橙","#ffa726",["🍊","⭐"]]],
+  mile1:"咕嘟咕嘟，果味好痒！", mile2:"哈哈，我要冒泡啦！", done:"咕嘟！我像果汁一样甜满满！🧃"},
+ {name:"风筝天空魔法画笔", place:"风筝天空", bg:["#dff2ff","#f4fbff"], deco:["🪁","☁️","💨"],
+  brushes:[["🪁 风筝红","#ef5350",["🪁","✨"]],["💨 风儿青","#80deea",["💨","🍃"]],["☁️ 云朵蓝","#b3e5fc",["☁️","⭐"]]],
+  mile1:"呼～风挠得我痒痒！", mile2:"哈哈，我要飞起来啦！", done:"起飞！我像风筝一样飘闪闪！🪁"},
+ {name:"狮子草原魔法画笔", place:"狮子大草原", bg:["#fff0d0","#fffaf0"], deco:["🦁","🌾","☀️"],
+  brushes:[["🦁 鬃毛金","#ffb300",["🦁","✨"]],["🌾 草浪黄","#d4c05a",["🌾","⭐"]],["🐾 爪印棕","#b5885a",["🐾","💛"]]],
+  mile1:"吼呜～鬃毛好痒！", mile2:"哈哈，狮子笑翻啦！", done:"吼——！我像狮子一样威风亮！🦁"},
+ {name:"月光夜空魔法画笔", place:"月光夜空下", bg:["#2a2a5e","#4a3a78"], deco:["🌙","⭐","☁️"],
+  brushes:[["🌙 月光银","#c5cae9",["🌙","✨"]],["⭐ 星星金","#ffd54f",["⭐","🌟"]],["☁️ 夜云紫","#9575cd",["☁️","💫"]]],
+  mile1:"嘘…月光挠得好痒～", mile2:"嘻嘻，星星都笑啦！", done:"哇！我像月亮一样柔亮亮！🌙"},
+ {name:"喷嚏小屋魔法画笔", place:"温暖小屋", bg:["#e8f4ff","#f8fbff"], deco:["👃","🌸","🍯"],
+  brushes:[["🤧 纸巾蓝","#90caf9",["🤧","💧"]],["🌸 花粉粉","#f48fb1",["🌸","✨"]],["🍯 蜂蜜金","#ffca28",["🍯","⭐"]]],
+  mile1:"嗯…鼻子更痒啦！", mile2:"啊…啊…要打喷嚏啦！", done:"阿嚏！我像喷嚏一样爽快！🤧"},
+ {name:"橙子果园魔法画笔", place:"橙子果园", bg:["#fff0d8","#fffaf0"], deco:["🍊","🌳","🌞"],
+  brushes:[["🍊 橙子橙","#ffa726",["🍊","✨"]],["🍃 橘叶绿","#66bb6a",["🍃","⭐"]],["🌞 阳光金","#ffd54f",["🌞","💛"]]],
+  mile1:"咯咯，橙子味好痒！", mile2:"哈哈，我圆滚滚啦！", done:"噗！我像橙子一样橙亮亮！🍊"},
+ {name:"小猪农场魔法画笔", place:"小猪农场", bg:["#ffe9ee","#fff8f4"], deco:["🐷","🍉","🌾"],
+  brushes:[["🐷 猪猪粉","#f48fb1",["🐷","💗"]],["🍉 西瓜红","#ef5350",["🍉","✨"]],["🌾 麦秆黄","#d4c05a",["🌾","⭐"]]],
+  mile1:"哼唧～西瓜味好痒！", mile2:"哼唧哼唧，好甜呀！", done:"哼唧！我像小猪一样粉嘟嘟！🐷"},
+ {name:"女王城堡魔法画笔", place:"女王城堡", bg:["#f0e8ff","#faf6ff"], deco:["🏰","👑","🌹"],
+  brushes:[["👑 皇冠金","#ffca28",["👑","✨"]],["💎 宝石蓝","#5c9ded",["💎","⭐"]],["🌹 玫瑰红","#ec407a",["🌹","💗"]]],
+  mile1:"咯咯，皇冠挠得好痒！", mile2:"哈哈，女王笑啦！", done:"当当！我像女王一样金灿灿！👑"},
+ {name:"兔子菜园魔法画笔", place:"兔子菜园", bg:["#fff0e0","#fffaf2"], deco:["🥕","🐰","🥬"],
+  brushes:[["🥕 胡萝卜橙","#ff8a50",["🥕","✨"]],["🥬 青菜绿","#81c784",["🥬","⭐"]],["🐰 兔兔粉","#f8bbd0",["🐰","💗"]]],
+  mile1:"咔嚓咔嚓，好痒呀！", mile2:"蹦蹦，耳朵竖起来啦！", done:"蹦！我像兔子一样活泼泼！🐰"},
+ {name:"太阳天空魔法画笔", place:"太阳天空", bg:["#fff4d0","#fffdf0"], deco:["☀️","🌻","🌤️"],
+  brushes:[["☀️ 阳光金","#ffb300",["☀️","✨"]],["🌤️ 天空蓝","#64b5f6",["🌤️","⭐"]],["🌻 葵花黄","#fdd835",["🌻","💛"]]],
+  mile1:"暖洋洋，挠得好舒服！", mile2:"哈哈，我更亮啦！", done:"灿灿！我像太阳一样暖亮亮！☀️"},
+ {name:"老虎丛林魔法画笔", place:"老虎丛林", bg:["#ffeed8","#fff8ee"], deco:["🐯","🌿","🌴"],
+  brushes:[["🐯 虎纹橙","#ff9800",["🐯","✨"]],["🌿 丛林绿","#4caf50",["🌿","⭐"]],["🖤 条纹灰","#78909c",["🖤","💫"]]],
+  mile1:"嗷呜～尾巴好痒！", mile2:"哈哈，老虎打滚啦！", done:"嗷呜——！我像老虎一样神气亮！🐯"},
+ {name:"雨中街道魔法画笔", place:"雨中街道", bg:["#d8e4f0","#f0f5fa"], deco:["☂️","🌧️","🌈"],
+  brushes:[["☂️ 雨伞紫","#9575cd",["☂️","✨"]],["💧 雨点蓝","#4fc3f7",["💧","🫧"]],["🌈 彩虹色","rainbow",["🌈","⭐"]]],
+  mile1:"滴答滴答，雨点挠痒痒！", mile2:"哈哈，伞要开啦！", done:"哗——！我像彩虹伞一样七彩亮！🌈"},
+ {name:"音乐厅魔法画笔", place:"小小音乐厅", bg:["#f4e8ff","#fbf5ff"], deco:["🎻","🎵","🎼"],
+  brushes:[["🎻 琴木棕","#b5885a",["🎻","✨"]],["🎵 音符蓝","#7986cb",["🎵","🎶"]],["🌹 舞台红","#e57373",["🌹","⭐"]]],
+  mile1:"叮～琴弦挠得好痒！", mile2:"啦啦，调子出来啦！", done:"啦——！我像琴声一样亮悠悠！🎻"},
+ {name:"大海深处魔法画笔", place:"蓝色大海", bg:["#cfe8ff","#eef7ff"], deco:["🐳","🌊","⛵"],
+  brushes:[["🐳 鲸鱼蓝","#5c9ded",["🐳","✨"]],["🌊 浪花青","#4dd0e1",["🌊","💧"]],["⚓ 深海蓝","#7986cb",["⚓","⭐"]]],
+  mile1:"哗啦哗啦，海浪好痒！", mile2:"噗——我要喷水啦！", done:"噗——！我像鲸鱼喷水一样闪亮！🐳"},
+ {name:"木琴舞台魔法画笔", place:"木琴小舞台", bg:["#fff4d8","#fffbef"], deco:["🎹","🎶","🔨"],
+  brushes:[["🔨 琴槌红","#ef5350",["🔨","✨"]],["🎶 音符彩","rainbow",["🎶","🎵"]],["🟡 琴键黄","#fdd835",["🟡","⭐"]]],
+  mile1:"叮！琴键挠得好痒！", mile2:"叮咚叮咚，好好听！", done:"叮叮咚咚！我像木琴一样响亮的彩！🎶"},
+ {name:"悠悠球乐园魔法画笔", place:"悠悠球乐园", bg:["#ffe8e8","#fff6f6"], deco:["🪀","🌀","⭐"],
+  brushes:[["🪀 悠悠红","#ef5350",["🪀","✨"]],["🌀 旋转蓝","#64b5f6",["🌀","💫"]],["⭐ 闪光金","#ffca28",["⭐","🌟"]]],
+  mile1:"嗡嗡，转得好痒呀！", mile2:"哈哈，越转越快啦！", done:"嗖——！我像悠悠球一样转闪闪！🪀"},
+ {name:"斑马草原魔法画笔", place:"斑马大草原", bg:["#eaf5e0","#f8fcf0"], deco:["🦓","🌿","🌾"],
+  brushes:[["🦓 条纹灰","#78909c",["🦓","✨"]],["⬜ 条纹白","#cfd8dc",["⬜","⭐"]],["🌿 草原绿","#81c784",["🌿","💚"]]],
+  mile1:"唏律律，条纹好痒！", mile2:"哈哈，条纹跳舞啦！", done:"唏律律——！我像斑马一样黑白亮！🦓"}
+];
+/* type: friend=人物互动拖拽 / travel=旅行点气球 / camp=露营萤火虫 / offroad=越野车收集 */
+const SCENES = [
+  {type:"friend", special:"tree", actor:"🐼", sky:["#dff7e3","#f8ffe9"], ground:"#bfe6a0", deco:["🎋","🌳","🌸"],
+   task:"熊猫宝宝饿得咕咕叫！先点大树摇下果子，再把 3 个苹果拖到它嘴边喂它！", done:"啊呜啊呜，苹果真甜，谢谢你！"},
+  {type:"travel", special:"beach", actor:"🐵", sky:["#aee7ff","#eafbff"], ground:"#f5e3ae", deco:["🏝️","🌴","⛱️"],
+   task:"坐巴士去海边度假！点海浪上的 3 根香蕉，再帮小猴堆一座沙堡拍全家福！", done:"香蕉收好啦，沙堡全家福拍好啦！"},
+  {type:"friend", actor:"🐱", sky:["#ffe9f2","#fff7fa"], ground:"#f3d9e8", deco:["🧶","🛋️","🪴"],
+   task:"猫妈妈在找宝宝！把 3 只小猫拖到妈妈身边！", done:"喵喵～小猫都回家啦！"},
+  {type:"offroad", actor:"🐶", sky:["#ffd9a0","#fff2da"], ground:"#c99a63", deco:["🌵","🪨","🏜️"],
+   task:"汪汪！小勇士开越野车出发！点住路上的 3 只小狗带上车！", done:"小狗们都上车啦，汪汪队出发！"},
+  {type:"travel", actor:"🐘", sky:["#ffe9b8","#fff8e2"], ground:"#e8d590", deco:["🌳","🌿","🦓"],
+   task:"草原旅行团出发！点住气球上的 3 只小象，一起去散步！", done:"小象们排好队，草原大游行！"},
+  {type:"camp", actor:"🐧", sky:["#1c2a5e","#4a3a78"], ground:"#274a3a", deco:["🌲","🏔️","🌲"],
+   task:"湖边露营夜钓！3 条小鱼在萤火虫的光里跳舞，点住它们！", done:"小鱼钓到啦，企鹅大厨开火！"},
+  {type:"friend", actor:"🦒", sky:["#e8f7d8","#fbffe9"], ground:"#cde6a0", deco:["🌳","🍃","🌼"],
+   task:"长颈鹿妈妈想认识新朋友！把 3 只长颈鹿宝宝拖过来比个子！", done:"长脖子朋友们都到齐啦！"},
+  {type:"offroad", actor:"🤡", sky:["#ffe0ec","#fff4f8"], ground:"#d8a8c0", deco:["🎪","🎈","🎪"],
+   task:"小丑的帽子被风吹了一路！开车追，点住 3 顶帽子！", done:"帽子都追回啦，马戏团开演！"},
+  {type:"camp", actor:"🐻", sky:["#20305e","#54417e"], ground:"#2c4a38", deco:["🌲","🍄","🌲"],
+   task:"夏令营好热呀！萤火虫送来了冰淇淋，点住 3 个别化掉！", done:"冰冰凉凉，篝火晚会吃冰淇淋！"},
+  {type:"travel", actor:"🐰", sky:["#cdeeff","#f4ffe2"], ground:"#cde6a0", deco:["🌷","🍄","🌳"],
+   task:"野餐巴士出发喽！点住气球上的 3 盒果汁，带去野餐！", done:"果汁收齐，野餐垫铺起来！"},
+  {type:"friend", actor:"🐸", sky:["#e0f7e8","#f6ffef"], ground:"#b8dfa0", deco:["🌾","🌼","🦋"],
+   task:"风把风筝吹跑啦！帮青蛙把 3 只风筝拖回来！", done:"呱呱！风筝都回来啦，一起放！"},
+  {type:"offroad", actor:"🦁", sky:["#ffe0a8","#fff4dc"], ground:"#c9a063", deco:["🌾","🌳","🪨"],
+   task:"草原越野大兜风！点住 3 只小狮子，带它们一起吼——！", done:"吼——狮子兜风团出发！"},
+  {type:"camp", actor:"🐺", sky:["#182450","#3e3268"], ground:"#243c30", deco:["🌲","🌲","🌲"],
+   task:"狼宝宝想看月亮！萤火虫带着 3 个月亮飞来啦，点住它们！", done:"月亮点亮啦，狼宝宝唱歌喽！"},
+  {type:"friend", actor:"🤖", sky:["#e0ecff","#f4f8ff"], ground:"#c0d0e8", deco:["⚙️","🔧","🔩"],
+   task:"机器人的鼻子掉了！把 3 个鼻子拖给它装好！", done:"嘀嘀——鼻子装好啦，谢谢小工程师！"},
+  {type:"camp", actor:"🐿️", sky:["#2a2450","#5e4178"], ground:"#3c3a28", deco:["🍂","🌲","🍄"],
+   task:"秋夜露营，帮小松鼠点亮 3 个橙子，存进过冬仓库！", done:"橙子仓库满满当当，安心过冬！"},
+  {type:"offroad", actor:"🐷", sky:["#e8d8b8","#f8f0dc"], ground:"#a8886a", deco:["🌾","🪨","🌳"],
+   task:"泥地越野挑战！小猪们在玩泥巴，点住 3 只带上车！", done:"哼哼～小猪车队满身泥巴，哈哈！"},
+  {type:"friend", actor:"👸", sky:["#ffe8f5","#fff6fb"], ground:"#e8c8e0", deco:["🏰","🌹","✨"],
+   task:"女王的王冠丢了！把 3 顶王冠拖给女王戴上！", done:"女王戴上王冠，谢谢你，小骑士！"},
+  {type:"travel", actor:"🐰", sky:["#d8f0ff","#f2ffe8"], ground:"#c8e6a8", deco:["🥕","🌻","🏡"],
+   task:"兔兔旅行团出发！点住气球上的 3 只兔宝宝，一个都不能少！", done:"兔宝宝都齐啦，蹦蹦跳出发！"},
+  {type:"travel", actor:"🌻", sky:["#cdeeff","#fdffe0"], ground:"#d8e890", deco:["🌻","🌻","🏡"],
+   task:"向日葵花园一日游！点住 3 个小太阳，让花田闪闪发光！", done:"太阳收齐，向日葵都笑啦！"},
+  {type:"offroad", actor:"🐯", sky:["#d8eeb0","#f4ffd8"], ground:"#a8b878", deco:["🌴","🌿","🪨"],
+   task:"丛林大冒险！点住 3 只小老虎，带上车一起练功夫！", done:"哈！老虎功夫团集合完毕！"},
+  {type:"travel", actor:"🐸", sky:["#9fb8d8","#dbe8f5"], ground:"#b8c8d8", deco:["🏙️","🏢","🏬"], rain:true,
+   task:"城市下大雨啦！雨伞气球飘过来，点住 3 把雨伞别淋湿！", done:"雨伞到手，滴答滴答淋不到喽！"},
+  {type:"friend", actor:"🎼", sky:["#f0e8ff","#faf6ff"], ground:"#d8c8f0", deco:["🎵","🎶","✨"],
+   task:"音乐会马上开始，还缺小提琴！把 3 把琴拖上舞台！", done:"琴声响起，音乐会开始！"},
+  {type:"travel", actor:"🐳", sky:["#8fd8ff","#dcf6ff"], ground:"#7fc8e8", deco:["🌊","⛵","🏝️"],
+   task:"出海巡游喽！点住气球上的 3 只小鲸鱼，一起唱歌！", done:"呜呜——鲸鱼合唱团开唱！"},
+  {type:"friend", actor:"🎹", sky:["#fff0d8","#fffaf0"], ground:"#e8d0a8", deco:["🎵","🎶","🌟"],
+   task:"木琴音乐家来啦！把 3 架木琴拖给它，敲出好听的歌！", done:"叮叮咚咚，演奏大成功！"},
+  {type:"offroad", actor:"🤹", sky:["#ffd8c0","#fff0e0"], ground:"#c89870", deco:["🪨","🌵","🎪"],
+   task:"特技越野秀开场！点住路上的 3 个悠悠球，表演开始！", done:"悠悠球转起来，掌声响起来！"},
+  {type:"camp", actor:"🦓", sky:["#1e2848","#4e3a6e"], ground:"#3a3c28", deco:["🌾","🌳","🌾"],
+   task:"草原之夜，斑马要拍星光大合照！点住 3 只斑马来集合！", done:"咔嚓！星光条纹合照拍好啦！"}
+];
+const PRAISE = ["Great!","Well done!","Awesome!","Good job!","You did it!","Super!"];
+const CHEERS = [
+  "爸爸说：宝贝太棒啦，为你鼓掌！👏",
+  "妈妈说：真厉害，妈妈好骄傲！💖",
+  "姐姐说：弟弟/妹妹学得真快，加油！🌟",
+  "全家一起说：我们的小勇士最棒！🎉"
+];
+const TOTAL_Q = 8, NEED = 3;
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random()*n);
+const pick = arr => arr[rand(arr.length)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+const hue = i => (i*137)%360;
+const cardColor = i => `hsl(${hue(i)},78%,62%)`;
+
+/* ================= 星星 & 进度 ================= */
+let totalStars = 0, level = 0;
+try{
+  totalStars = parseInt(localStorage.getItem("abcStars")||"0",10)||0;
+  level = Math.min(26, parseInt(localStorage.getItem("abcLevel")||"0",10)||0);
+}catch(e){}
+function saveAll(){ try{ localStorage.setItem("abcStars",String(totalStars)); localStorage.setItem("abcLevel",String(level)); }catch(e){} }
+function renderStars(){ $("starCount").textContent = totalStars; }
+renderStars();
+function addStar(){ totalStars++; cur.earned++; saveAll(); renderStars(); }
+
+/* ================= 语音 ================= */
+let enVoice = null;
+function loadVoice(){
+  if(!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices();
+  enVoice = vs.find(v=>/en[-_]US/i.test(v.lang) && /zira|jenny|aria|female|google us/i.test(v.name))
+        || vs.find(v=>/en[-_]US/i.test(v.lang))
+        || vs.find(v=>/^en/i.test(v.lang)) || null;
+}
+if("speechSynthesis" in window){ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+function speak(text, opts={}){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    if(opts.cancel !== false) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; if(enVoice) u.voice = enVoice;
+    u.rate = opts.rate ?? 0.8; u.pitch = opts.pitch ?? 1.15;
+    if(opts.onend) u.onend = opts.onend;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){ if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} } }
+
+/* ================= 音效 ================= */
+let actx = null;
+function audio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function tone(freq, start, dur, type="sine", vol=0.18){
+  const ctx = audio(); if(!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, ctx.currentTime+start);
+  g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime+start+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+start+dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(ctx.currentTime+start); o.stop(ctx.currentTime+start+dur+0.05);
+}
+function playCorrect(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*0.09,0.22,"triangle")); }
+function playWrong(){ tone(220,0,0.18,"sawtooth",0.08); tone(165,0.15,0.25,"sawtooth",0.08); }
+function playClick(){ tone(880,0,0.08,"sine",0.1); }
+function playPop(){ tone(660,0,0.1,"triangle",0.15); tone(990,0.08,0.12,"triangle",0.15); }
+
+/* ================= 彩带 ================= */
+const cvs = $("confetti"), cx = cvs.getContext("2d");
+let parts = [], rafId = null;
+function resize(){ cvs.width = innerWidth; cvs.height = innerHeight; }
+addEventListener("resize", resize); resize();
+function burst(x, y, n=70){
+  const colors = ["#ff6fa5","#ffc93c","#5fd68a","#5aa9ff","#b28dff","#ff9f68"];
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, sp = 4+Math.random()*7;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4,g:0.25,
+      s:5+Math.random()*6,c:pick(colors),r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,life:60+rand(30)});
+  }
+  if(!rafId) tick();
+}
+function tick(){
+  cx.clearRect(0,0,cvs.width,cvs.height);
+  parts = parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.r+=p.vr; p.life--;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r);
+    cx.fillStyle=p.c; cx.globalAlpha=Math.min(1,p.life/30);
+    cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); cx.restore();
+  }
+  if(parts.length){ rafId=requestAnimationFrame(tick); } else { rafId=null; cx.clearRect(0,0,cvs.width,cvs.height); }
+}
+
+/* ================= 小勇士提示 ================= */
+let bubbleTimer=null;
+function mascot(msg){
+  const b = $("bubble"); b.textContent = msg; b.classList.add("show");
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(()=>b.classList.remove("show"), 2400);
+}
+
+/* ================= 页面切换 & 步骤条 ================= */
+const STEP_NAMES = ["叫醒它","挠痒痒","玩一玩","拼单词","开字母门"];
+const STEP_OF = {meet:0, trace:1, scene:2, spell:3, gate:4};
+function showScreen(name){
+  if(name !== "scene") stopScene();
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $("screen-"+name).classList.add("active");
+  $("homeBtn").classList.toggle("hidden", name==="home");
+  const bar = $("stepBar");
+  if(name in STEP_OF){
+    bar.classList.add("show"); bar.innerHTML = "";
+    STEP_NAMES.forEach((n,k)=>{
+      const p = document.createElement("span");
+      p.className = "step-pill" + (k<STEP_OF[name]?" done":k===STEP_OF[name]?" now":"");
+      p.textContent = (k<STEP_OF[name]?"✓ ":"") + (k+1) + " " + n;
+      bar.appendChild(p);
+    });
+  }else bar.classList.remove("show");
+  window.scrollTo(0,0);
+}
+function goHome(){ stopSpeak(); renderMap(); showScreen("home"); }
+$("homeBtn").onclick = ()=>{ playClick(); goHome(); };
+$("resultHomeBtn").onclick = ()=>{ playClick(); goHome(); };
+$("doneHomeBtn").onclick = ()=>{ playClick(); goHome(); };
+
+/* ================= 冒险地图 ================= */
+function renderMap(){
+  $("homeSub").textContent = level>=26
+    ? "26 位字母朋友全部认识啦！你是字母小达人！🏆"
+    : `已经认识 ${level} 位字母朋友，下一位在第 ${level+1} 关等你！`;
+  $("continueBtn").textContent = level>=26 ? "🔄 再闯一遍" : (level===0 ? "🚀 开始冒险" : "🚀 继续冒险");
+  const path = $("mapPath"); path.innerHTML = "";
+  for(let i=0;i<26;i++){
+    const b = document.createElement("button");
+    if(i < level){
+      b.className = "map-node"; b.style.background = cardColor(i);
+      b.innerHTML = `${LETTERS[i][0]}<span class="node-star">⭐</span>`;
+      b.onclick = ()=>{ playClick(); startLevel(i); };
+    }else if(i === level){
+      b.className = "map-node current"; b.style.background = cardColor(i);
+      b.textContent = LETTERS[i][0];
+      b.onclick = ()=>{ playClick(); startLevel(i); };
+    }else{
+      b.className = "map-node locked"; b.textContent = "🔒";
+      b.onclick = ()=>{ playWrong(); mascot("先和前面的字母朋友玩一玩吧！"); };
+    }
+    path.appendChild(b);
+  }
+  const flag = document.createElement("div");
+  flag.className = "map-flag"; flag.textContent = level>=26 ? "🏆" : "🚩";
+  path.appendChild(flag);
+}
+$("continueBtn").onclick = ()=>{
+  playClick();
+  if(level>=26){ level = 0; saveAll(); }
+  startLevel(level);
+};
+
+/* ================= 关卡流程 ================= */
+let cur = null;
+function startLevel(i){
+  cur = {idx:i, got:0, gateFirstTry:true, gateLocked:false, spellFirst:true, spellLocked:false, earned:0, wake:0, awake:false};
+  const L = LETTERS[i], W = WAKES[i];
+  cur.wakeMode = W.m;
+  $("meetTitle").textContent = `第 ${i+1} 关 · ${W.title}`;
+  $("meetTalk").textContent = W.t0;
+  $("mLetterTxt").textContent = L[0] + L[0].toLowerCase();
+  const ml = $("mLetter");
+  ml.style.color = cardColor(i);
+  ml.style.opacity = "";
+  ml.classList.add("sleeping");
+  ml.classList.remove("letter-wobble","letter-spin","dim");
+  $("wakeZzz").style.display = "";
+  $("wakeFace").textContent = "😴";
+  $("wakeHint").textContent = W.hint;
+  [...$("wakeDots").children].forEach(d=>d.classList.remove("on"));
+  $("wordPart").classList.add("hidden");
+  $("mEmoji").textContent = L[2];
+  $("mWord").textContent = L[1];
+  $("mCn").textContent = L[3];
+  /* 专属叫醒场景布置 */
+  const card = $("meetCard");
+  card.style.background = `linear-gradient(180deg,${W.sky[0]},${W.sky[1]})`;
+  const deco = $("meetDeco"); deco.innerHTML = "";
+  W.deco.forEach((d,k)=>{
+    const s = el("span","meet-deco-item",deco,d);
+    s.style.left = [6,80,42][k] + "%";
+    s.style.top = [10,14,2][k] + "%";
+    s.style.animationDelay = (k*.7)+"s";
+  });
+  card.querySelectorAll(".wake-fly").forEach(x=>x.remove());
+  ml.querySelectorAll(".wake-cover").forEach(x=>x.remove());
+  $("wakeBed").textContent = W.bed || "";
+  const props = $("wakeProps"); props.innerHTML = "";
+  if(W.m==="feed"){
+    ml.classList.add("dim");
+    for(let k=0;k<3;k++){ const it = el("div","wake-item",props,W.p); wakeDrag(it); }
+  }else if(W.m==="knock"){
+    ml.classList.add("dim");
+    const kn = el("div","wake-knock",props,W.p);
+    kn.onclick = ()=>{
+      if(!cur || cur.awake) return;
+      kn.classList.remove("knock-shake"); void kn.offsetWidth; kn.classList.add("knock-shake");
+      playPop();
+      wakeStep();
+      if(cur.awake){ kn.classList.add("poof"); setTimeout(()=>kn.remove(),450); }
+    };
+  }else if(W.m==="uncover"){
+    ml.classList.add("dim");
+    const pos=[[0,0],[52,26],[22,58]];
+    for(let k=0;k<3;k++){
+      const cv = el("span","wake-cover",ml,W.p);
+      cv.style.left = pos[k][0]+"%"; cv.style.top = pos[k][1]+"%";
+      cv.onclick = (e)=>{
+        e.stopPropagation();
+        if(!cur || cur.awake || cv.classList.contains("poof")) return;
+        cv.classList.add("poof"); playPop();
+        setTimeout(()=>cv.remove(),420);
+        wakeStep();
+      };
+    }
+  }else if(W.m==="catch"){
+    ml.classList.add("dim");
+    for(let k=0;k<3;k++){
+      const fl = el("div","wake-fly",card,W.p);
+      fl.style.left = [12,72,44][k]+"%";
+      fl.style.top = [28,24,58][k]+"%";
+      fl.style.animationDelay = (k*.5)+"s";
+      fl.onclick = ()=>{
+        if(!cur || cur.awake || fl.dataset.got) return;
+        fl.dataset.got = "1";
+        playPop();
+        const r = fl.getBoundingClientRect(), t = ml.getBoundingClientRect();
+        fl.style.animation = "none";
+        fl.style.transition = "transform .5s ease-in, opacity .5s";
+        fl.style.transform = `translate(${t.left+t.width/2-r.left-20}px,${t.top+t.height/2-r.top-20}px) scale(.3)`;
+        fl.style.opacity = "0";
+        setTimeout(()=>fl.remove(),520);
+        wakeStep();
+      };
+    }
+  }
+  showScreen("meet");
+  mascot(W.t0);
+}
+function wakeStep(){
+  cur.wake++;
+  const ml = $("mLetter");
+  const dots = $("wakeDots").children;
+  if(dots[cur.wake-1]) dots[cur.wake-1].classList.add("on");
+  ml.classList.remove("letter-wobble"); void ml.offsetWidth; ml.classList.add("letter-wobble");
+  const r = ml.getBoundingClientRect();
+  burst(r.left+r.width/2, r.top+r.height/2, 12);
+  if(cur.wake>=3){ wakeUp(); return; }
+  $("wakeFace").textContent = cur.wake===1 ? "😪" : "🙂";
+  $("meetTalk").textContent = WAKES[cur.idx][cur.wake===1?"m1":"m2"];
+  tone(500+cur.wake*120, 0, .12, "sine", .12);
+  if(cur.wakeMode!=="tickle") ml.style.opacity = .25 + cur.wake*.22;
+}
+function wakeUp(){
+  const L = LETTERS[cur.idx], W = WAKES[cur.idx], ml = $("mLetter");
+  cur.awake = true;
+  ml.classList.remove("sleeping","dim");
+  ml.style.opacity = "";
+  $("wakeZzz").style.display = "none";
+  $("wakeFace").textContent = "😄";
+  $("wakeHint").textContent = "醒啦醒啦！点字母听它自我介绍，点图片看它跳一跳！";
+  $("wordPart").classList.remove("hidden");
+  $("mEmoji").classList.remove("emoji-hop"); void $("mEmoji").offsetWidth; $("mEmoji").classList.add("emoji-hop");
+  playCorrect();
+  burst(innerWidth/2, innerHeight/3, 50);
+  $("meetTalk").textContent = `${W.up} ${L[0]} is for ${L[1]}，跟我读一读吧！`;
+  speak(`Good morning! I am ${L[0]}. ${L[0]} is for ${L[1]}. ${L[1]}!`);
+  mascot("字母朋友醒啦，跟它打个招呼吧！");
+}
+$("mLetter").onclick = ()=>{
+  if(!cur) return;
+  const L = LETTERS[cur.idx];
+  const ml = $("mLetter");
+  ml.classList.remove("letter-wobble","letter-spin"); void ml.offsetWidth;
+  if(!cur.awake){
+    if(cur.wakeMode==="tickle"){ playPop(); wakeStep(); }
+  }else{
+    ml.classList.add("letter-spin");
+    playPop();
+    speak(`${L[0]}. ${L[0]}.`,{rate:0.7});
+    mascot(pick(["咯咯咯，好痒呀！","再挠我一下嘛～","我是字母 "+L[0]+"！"]));
+  }
+};
+function wakeDrag(it){
+  let sx=0, sy=0, drag=false;
+  it.addEventListener("pointerdown", e=>{
+    if(!cur || cur.awake) return;
+    drag=true; sx=e.clientX; sy=e.clientY;
+    it.setPointerCapture(e.pointerId);
+    it.style.zIndex=50; it.classList.add("dragging");
+    e.preventDefault();
+  });
+  it.addEventListener("pointermove", e=>{
+    if(!drag) return;
+    it.style.transform = `translate(${e.clientX-sx}px,${e.clientY-sy}px) scale(1.15)`;
+  });
+  it.addEventListener("pointerup", e=>{
+    if(!drag) return; drag=false;
+    it.classList.remove("dragging"); it.style.zIndex="";
+    const r = $("mLetter").getBoundingClientRect();
+    if(e.clientX>r.left-24 && e.clientX<r.right+24 && e.clientY>r.top-24 && e.clientY<r.bottom+24){
+      playPop(); it.remove(); wakeStep();
+    }else{
+      it.style.transition="transform .3s"; it.style.transform="";
+      setTimeout(()=>it.style.transition="",320);
+      mascot("拖到字母宝宝嘴边哦！");
+    }
+  });
+  it.addEventListener("pointercancel", ()=>{ drag=false; it.style.transform=""; it.classList.remove("dragging"); });
+}
+$("mEmoji").onclick = ()=>{
+  if(!cur || !cur.awake) return;
+  const w = LETTERS[cur.idx][1];
+  const el = $("mEmoji");
+  el.classList.remove("emoji-hop"); void el.offsetWidth; el.classList.add("emoji-hop");
+  playPop();
+  speak(`${w}. ${w}!`,{rate:0.75});
+};
+$("mSayLetter").onclick = ()=>{ playClick(); const l=LETTERS[cur.idx][0]; speak(`${l}. ${l}.`,{rate:0.7}); };
+$("mSayWord").onclick = ()=>{ playClick(); const w=LETTERS[cur.idx][1]; speak(`${w}. ${w}!`,{rate:0.75}); };
+$("goTraceBtn").onclick = ()=>{ playClick(); startTrace(); };
+
+/* ---- 第2步：描字母 ---- */
+const tcv = $("traceCanvas"), tcx = tcv.getContext("2d");
+let trace = null;
+function traceFont(){ return "bold 250px 'Arial Black',Arial,sans-serif"; }
+function startTrace(){
+  const i = cur.idx, L = LETTERS[i][0], T = TRACES[i];
+  $("traceTitle").textContent = `第 ${i+1} 关 · ${T.name}`;
+  $("traceTalk").textContent = `字母 ${L} 来到${T.place}洗澡澡！选一支魔法画笔给它挠痒痒，描过的地方会变出惊喜哦！`;
+  /* 采样点：离屏画字母，取笔画内的网格点 */
+  const off = document.createElement("canvas"); off.width = 320; off.height = 320;
+  const oc = off.getContext("2d");
+  oc.font = traceFont(); oc.textAlign = "center"; oc.textBaseline = "middle";
+  oc.fillText(L, 160, 172);
+  const data = oc.getImageData(0,0,320,320).data;
+  const samples = [];
+  for(let y=4;y<320;y+=7) for(let x=4;x<320;x+=7)
+    if(data[(y*320+x)*4+3] > 100) samples.push({x,y,hit:false});
+  trace = {samples, covered:0, drawing:false, last:null, done:false, color:cardColor(i), brush:0, hue:0, mile:0, sparkDist:0};
+  const row = $("brushRow"); row.innerHTML = "";
+  T.brushes.forEach((b,k)=>{
+    const btn = el("button","brush-btn"+(k===0?" sel":""),row,b[0]);
+    btn.onclick = ()=>{
+      playClick();
+      row.querySelectorAll(".brush-btn").forEach(x=>x.classList.remove("sel"));
+      btn.classList.add("sel");
+      if(trace) trace.brush = k;
+      mascot(pick(["换一支笔，画出来不一样哦！","这支笔好漂亮！"]));
+    };
+  });
+  const wrap = $("traceWrap");
+  wrap.style.background = `linear-gradient(180deg,${T.bg[0]},${T.bg[1]})`;
+  const td = $("traceDeco"); td.innerHTML = "";
+  T.deco.forEach((d,k)=>{
+    const s = el("span","trace-deco-item",td,d);
+    s.style.left = [4,84,44][k]+"%"; s.style.top = [6,10,80][k]+"%";
+    s.style.animationDelay = (k*.6)+"s";
+  });
+  redrawGuide();
+  tcv.classList.remove("trace-dance","letter-wobble");
+  $("traceBubble").classList.remove("show");
+  $("traceFill").style.width = "0%";
+  $("traceHint").textContent = "描满一半以上，字母宝宝就洗香香啦！";
+  showScreen("trace");
+  speak(`Let's tickle ${L} with the magic brush!`, {rate:0.85});
+}
+/* 魔法画笔：每关专属主题颜色 / 粒子 / 挠痒痒反应 */
+function brushColor(){
+  if(!trace) return "#ff6fa5";
+  const b = TRACES[cur.idx].brushes[trace.brush];
+  if(b[1]==="rainbow"){ trace.hue = (trace.hue + 5) % 360; return `hsl(${trace.hue},85%,60%)`; }
+  return b[1];
+}
+function traceSpark(p){
+  const wrap = $("traceWrap");
+  const scale = tcv.clientWidth / 320;
+  const s = document.createElement("span");
+  s.className = "spark";
+  s.textContent = pick(TRACES[cur.idx].brushes[trace.brush][2]);
+  s.style.left = (p.x*scale - 9) + "px";
+  s.style.top = (p.y*scale - 9) + "px";
+  s.style.setProperty("--dx", (Math.random()*60-30) + "px");
+  s.style.setProperty("--dy", (-30 - Math.random()*40) + "px");
+  wrap.appendChild(s);
+  setTimeout(()=>s.remove(), 850);
+}
+let giggleTimer = null;
+function traceGiggle(msg){
+  const b = $("traceBubble");
+  b.textContent = msg; b.classList.add("show");
+  [700,900,1100].forEach((f,k)=>tone(f, k*.07, .09, "sine", .12));
+  tcv.classList.remove("letter-wobble"); void tcv.offsetWidth; tcv.classList.add("letter-wobble");
+  clearTimeout(giggleTimer);
+  giggleTimer = setTimeout(()=>b.classList.remove("show"), 1500);
+}
+function redrawGuide(){
+  tcx.clearRect(0,0,320,320);
+  tcx.font = traceFont(); tcx.textAlign = "center"; tcx.textBaseline = "middle";
+  tcx.fillStyle = "#e9e3fa";
+  tcx.fillText(LETTERS[cur.idx][0], 160, 172);
+}
+function tracePos(e){
+  const r = tcv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*320/r.width, y:(e.clientY-r.top)*320/r.height};
+}
+function traceAdd(p){
+  if(!trace || trace.done) return;
+  const R2 = 26*26;
+  for(const s of trace.samples){
+    if(!s.hit){
+      const dx=s.x-p.x, dy=s.y-p.y;
+      if(dx*dx+dy*dy < R2){ s.hit = true; trace.covered++; }
+    }
+  }
+  const pct = Math.round(trace.covered/trace.samples.length*100);
+  $("traceFill").style.width = Math.min(100,pct) + "%";
+  if(pct >= 20 && trace.mile < 1){ trace.mile = 1; traceGiggle(TRACES[cur.idx].mile1); }
+  else if(pct >= 40 && trace.mile < 2){ trace.mile = 2; traceGiggle(TRACES[cur.idx].mile2); }
+  if(pct >= 55) traceComplete();
+}
+tcv.addEventListener("pointerdown", e=>{
+  if(!trace || trace.done) return;
+  e.preventDefault();
+  tcv.setPointerCapture(e.pointerId);
+  trace.drawing = true; trace.last = tracePos(e); trace.sparkDist = 0;
+  tcx.fillStyle = brushColor();
+  tcx.beginPath(); tcx.arc(trace.last.x, trace.last.y, 13, 0, 7); tcx.fill();
+  traceSpark(trace.last);
+  traceAdd(trace.last);
+});
+tcv.addEventListener("pointermove", e=>{
+  if(!trace || !trace.drawing || trace.done) return;
+  const p = tracePos(e);
+  tcx.strokeStyle = brushColor(); tcx.lineWidth = 26; tcx.lineCap = "round";
+  tcx.beginPath(); tcx.moveTo(trace.last.x, trace.last.y); tcx.lineTo(p.x, p.y); tcx.stroke();
+  const dx = p.x-trace.last.x, dy = p.y-trace.last.y;
+  trace.sparkDist += Math.sqrt(dx*dx+dy*dy);
+  if(trace.sparkDist > 34){ trace.sparkDist = 0; traceSpark(p); }
+  trace.last = p;
+  traceAdd(p);
+});
+function traceEnd(){ if(trace) trace.drawing = false; }
+tcv.addEventListener("pointerup", traceEnd);
+tcv.addEventListener("pointercancel", traceEnd);
+function traceComplete(){
+  if(trace.done) return;
+  trace.done = true;
+  playCorrect();
+  addStar();
+  burst(innerWidth/2, innerHeight/3, 70);
+  tcv.classList.remove("trace-dance"); void tcv.offsetWidth; tcv.classList.add("trace-dance");
+  const b = $("traceBubble");
+  b.textContent = TRACES[cur.idx].done; b.classList.add("show");
+  $("traceHint").textContent = "哇，描得真漂亮！+1 ⭐";
+  mascot("字母描好啦，你真棒！");
+  speak(pick(PRAISE), {rate:0.9, pitch:1.3});
+  setTimeout(startScene, 1800);
+}
+$("traceReset").onclick = ()=>{
+  if(!trace || trace.done) return;
+  playClick();
+  trace.samples.forEach(s=>s.hit=false); trace.covered = 0; trace.mile = 0;
+  $("traceBubble").classList.remove("show");
+  redrawGuide();
+  $("traceFill").style.width = "0%";
+};
+
+/* ---- 第3步：动态互动场景 ---- */
+let sceneAnim = null;
+function stopScene(){
+  if(sceneAnim){ cancelAnimationFrame(sceneAnim.raf); sceneAnim = null; }
+  sceneTimers.forEach(clearTimeout); sceneTimers = [];
+}
+const TRAY_EMO = {friend:"🧺", travel:"🧳", camp:"🧺", offroad:"🎒"};
+const SCENE_TITLE = {friend:"拖一拖帮帮忙", travel:"旅行收集大作战", camp:"露营之夜点亮啦", offroad:"越野车大冒险"};
+const SCENE_HINT = {
+  friend:"按住正确物品，拖到中间的好朋友身上！",
+  travel:"点一点飘过的气球货物，收进旅行箱！",
+  camp:"点一点飞来飞去的萤火虫，把它们收进篮子！",
+  offroad:"点一点路上的目标，小勇士开车来接啦！"
+};
+
+function startScene(){
+  stopScene();
+  const i = cur.idx, L = LETTERS[i], S = SCENES[i];
+  cur.got = 0;
+  const spTitle = S.special==="tree" ? "苹果树摇摇乐" : S.special==="beach" ? "海边香蕉派对" : SCENE_TITLE[S.type];
+  const spHint = S.special==="tree" ? "先点大树摇下果子，再把苹果拖给熊猫！"
+    : S.special==="beach" ? "点海浪上的香蕉收进箱，再帮小猴堆沙堡！" : SCENE_HINT[S.type];
+  $("sceneTitle").textContent = `第 ${i+1} 关 · ${spTitle}`;
+  $("sceneActor").textContent = S.actor;
+  $("sceneTalk").textContent = S.task;
+  $("sceneHint").textContent = `${spHint} 目标：${NEED} 个 ${L[2]} ${L[3]}（${L[1]}）`;
+  $("trayEmoji").textContent = TRAY_EMO[S.type];
+  const slots = $("sceneSlots"); slots.innerHTML = "";
+  for(let k=0;k<NEED;k++){ const s=document.createElement("div"); s.className="slot"; slots.appendChild(s); }
+  $("honkBtn").style.display = S.type==="offroad" ? "inline-block" : "none";
+  const stage = $("sceneStage"); stage.innerHTML = "";
+  stage.style.background = `linear-gradient(180deg,${S.sky[0]},${S.sky[1]})`;
+  const distract = shuffle([...Array(26).keys()].filter(k=>k!==i)).slice(0,3).map(k=>LETTERS[k][2]);
+  const targets = [L[2],L[2],L[2]];
+  cur.bonus = null;
+  if(S.special==="tree"){ buildTreeScene(stage, S, targets, distract); }
+  else if(S.special==="beach"){ buildBeachScene(stage, S, targets, distract); }
+  else{
+    buildBackdrop(stage, S);
+    if(S.type==="friend") buildFriend(stage, S, targets, distract);
+    else buildMovers(stage, S, targets, distract);
+  }
+  showScreen("scene");
+  speak(`${L[1]}! Let's find the ${L[1]}!`, {rate:0.8});
+}
+
+function el(tag, cls, parent, html){
+  const d = document.createElement(tag);
+  if(cls) d.className = cls;
+  if(html !== undefined) d.innerHTML = html;
+  parent.appendChild(d);
+  return d;
+}
+function buildBackdrop(stage, S){
+  const g = el("div","ground",stage); g.style.background = S.ground;
+  if(S.type==="friend"){
+    const pos = [[8,8],[null,8],[8,null],[null,null]];
+    S.deco.concat(S.deco).slice(0,4).forEach((d,k)=>{
+      const e = el("div","deco",stage,d);
+      e.style.left = pos[k][0]===null ? "auto" : pos[k][0]+"px";
+      e.style.right = pos[k][0]===null ? "8px" : "auto";
+      e.style.top = pos[k][1]===null ? "auto" : pos[k][1]+"px";
+      e.style.bottom = pos[k][1]===null ? "56px" : "auto";
+    });
+    const a = el("div","big-actor",stage,S.actor); a.id = "bigActor";
+    const say = el("div","actor-say",stage,""); say.id = "actorSay";
+  }else if(S.type==="travel"){
+    el("div","deco",stage,"☀️").style.cssText = "right:12px;top:8px;font-size:42px;";
+    [12,58,104].forEach((t,k)=>{
+      const c = el("div","cloud",stage,"☁️");
+      c.style.top = t+"px";
+      c.style.animationDuration = (15+k*5)+"s";
+      c.style.animationDelay = (-k*6)+"s";
+    });
+    const strip = el("div","strip",stage);
+    const inner = el("div","strip-inner",strip);
+    const half = S.deco.concat(S.deco,S.deco,S.deco).map(d=>`<span>${d}</span>`).join("");
+    inner.innerHTML = half + half;
+    const bus = el("div","bus",stage,`<span class="car">🚌</span>`);
+    const av = document.createElement("img"); av.className="av"; av.src=AV.sis; av.alt="姐姐"; bus.appendChild(av);
+    if(S.rain) el("div","rain",stage);
+  }else if(S.type==="camp"){
+    for(let k=0;k<16;k++){
+      const t = el("div","tw",stage,"✦");
+      t.style.left = (4+Math.random()*92)+"%";
+      t.style.top = (4+Math.random()*40)+"%";
+      t.style.fontSize = (8+Math.random()*10)+"px";
+      t.style.animationDelay = (Math.random()*1.6)+"s";
+    }
+    el("div","deco",stage,"🌙").style.cssText = "right:14px;top:8px;font-size:40px;";
+    el("div","deco",stage,"⛺").style.cssText = "left:10px;bottom:50px;font-size:52px;";
+    const strip = el("div","strip",stage); strip.style.bottom = "50px"; strip.style.opacity = ".55";
+    const inner = el("div","strip-inner",strip); inner.style.animation = "none";
+    const half = S.deco.concat(S.deco,S.deco,S.deco).map(d=>`<span>${d}</span>`).join("");
+    inner.innerHTML = half + half;
+    const glow = el("div","glow",stage); glow.style.cssText = "left:calc(50% - 70px);bottom:16px;";
+    el("div","fire",stage,"🔥").style.cssText = "left:calc(50% - 25px);bottom:44px;";
+    ["mom","dad","sis"].forEach((who,k)=>{
+      const c = document.createElement("img");
+      c.className = "av camper"; c.src = AV[who]; c.alt = who;
+      c.style.left = [30,62,76][k]+"%"; c.style.bottom = "42px";
+      c.style.animationDelay = (k*.4)+"s";
+      stage.appendChild(c);
+    });
+  }else{ /* offroad */
+    el("div","deco",stage,"☀️").style.cssText = "right:12px;top:8px;font-size:42px;";
+    const strip = el("div","strip fast",stage);
+    const inner = el("div","strip-inner",strip);
+    const half = S.deco.concat(S.deco,S.deco,S.deco).map(d=>`<span>${d}</span>`).join("");
+    inner.innerHTML = half + half;
+    el("div","roadline",stage);
+    const jeep = el("div","jeep",stage,`<span class="dust">💨</span><span class="car">🚙</span>`);
+    const av = document.createElement("img"); av.className="av"; av.src=AV.boy; av.alt="小勇士"; jeep.appendChild(av);
+  }
+}
+
+/* 人物互动：拖到角色身上 */
+function buildFriend(stage, S, targets, distract){
+  const items = shuffle([...targets, ...distract]);
+  const W = stage.clientWidth || 480, H = stage.clientHeight || 300;
+  items.forEach((emo,k)=>{
+    const b = el("button","pal",stage,emo);
+    const leftSide = k%2===0;
+    b.style.left = leftSide ? "10px" : "auto";
+    b.style.right = leftSide ? "auto" : "10px";
+    b.style.top = (26 + Math.floor(k/2)*84) + "px";
+    b.addEventListener("pointerdown", e=>dragToActor(e, b, emo));
+  });
+}
+function dragToActor(e, item, emo){
+  if(!cur || cur.got >= NEED || item.classList.contains("got")) return;
+  e.preventDefault();
+  item.setPointerCapture(e.pointerId);
+  item.classList.add("dragging");
+  const ghost = el("div","drag-ghost",document.body,emo);
+  const actor = $("bigActor");
+  let moved = false;
+  const place = ev => { ghost.style.left = ev.clientX+"px"; ghost.style.top = ev.clientY+"px"; };
+  place(e);
+  const overActor = ev => {
+    const r = actor.getBoundingClientRect();
+    return ev.clientX>=r.left-12 && ev.clientX<=r.right+12 && ev.clientY>=r.top-12 && ev.clientY<=r.bottom+12;
+  };
+  const onMove = ev => { moved = true; place(ev); actor.classList.toggle("over", overActor(ev)); };
+  const onUp = ev => {
+    item.removeEventListener("pointermove", onMove);
+    item.removeEventListener("pointerup", onUp);
+    item.removeEventListener("pointercancel", onUp);
+    ghost.remove();
+    item.classList.remove("dragging");
+    actor.classList.remove("over");
+    if(overActor(ev)){
+      if(emo === LETTERS[cur.idx][2]){
+        item.classList.add("got");
+        actor.classList.remove("chomp"); void actor.offsetWidth; actor.classList.add("chomp");
+        const say = $("actorSay");
+        say.textContent = `${LETTERS[cur.idx][1]}! 啊呜～谢谢！`;
+        say.classList.add("show");
+        setTimeout(()=>say.classList.remove("show"), 1200);
+        collect(ev.clientX, ev.clientY);
+      }else{
+        actor.classList.remove("no"); void actor.offsetWidth; actor.classList.add("no");
+        wrongPick();
+      }
+    }else if(!moved){
+      mascot("按住别松手，拖到中间的好朋友身上哦！");
+    }
+  };
+  item.addEventListener("pointermove", onMove);
+  item.addEventListener("pointerup", onUp);
+  item.addEventListener("pointercancel", onUp);
+}
+
+/* 旅行 / 露营 / 越野：动态目标 + 点选 */
+function buildMovers(stage, S, targets, distract){
+  const W = stage.clientWidth || 480, H = stage.clientHeight || 300;
+  const movers = [];
+  const mk = (emo, isTarget, k) => {
+    const b = el("button","mover"+(S.type==="camp"?" firefly":""), stage,
+      (S.type==="travel" ? `<span class="carrier">🎈</span>` : "") + `<span class="cargo">${emo}</span>`);
+    const m = {el:b, emo, target:isTarget, got:false, t:Math.random()*6,
+      x: 60 + (k*83)%(W-140), y:0, base:0, amp:0, vx:0, vy:0};
+    if(S.type==="travel"){
+      m.base = 14 + Math.random()*(H-170); m.y = m.base;
+      m.amp = 10+Math.random()*10; m.vx = -(28+Math.random()*26);
+    }else if(S.type==="offroad"){
+      m.base = H-118; m.y = m.base; m.amp = 4; m.vx = -(66+Math.random()*40);
+    }else{ /* camp 萤火虫漫游 */
+      m.x = 30+Math.random()*(W-110); m.y = 16+Math.random()*(H-150);
+      m.vx = (Math.random()<.5?-1:1)*(22+Math.random()*26);
+      m.vy = (Math.random()<.5?-1:1)*(16+Math.random()*22);
+    }
+    b.style.left = m.x+"px"; b.style.top = m.y+"px";
+    b.addEventListener("pointerdown", ev=>{
+      ev.preventDefault();
+      if(m.got || !cur || cur.got>=NEED) return;
+      if(m.emo === LETTERS[cur.idx][2]){
+        m.got = true; b.classList.add("got");
+        collect(ev.clientX, ev.clientY);
+        setTimeout(()=>{ b.remove(); const ix=movers.indexOf(m); if(ix>=0) movers.splice(ix,1); }, 460);
+      }else{
+        b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+        wrongPick();
+      }
+    });
+    movers.push(m);
+  };
+  shuffle([...targets.map(e=>[e,true]), ...distract.map(e=>[e,false])]).forEach((p,k)=>mk(p[0],p[1],k));
+  sceneAnim = {raf:0, last:performance.now()};
+  const loop = now => {
+    if(!sceneAnim) return;
+    const dt = Math.min(.05, (now - sceneAnim.last)/1000); sceneAnim.last = now;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for(const m of movers){
+      if(m.got) continue;
+      m.t += dt;
+      if(S.type==="camp"){
+        m.x += m.vx*dt; m.y += m.vy*dt;
+        if(m.x<4){m.x=4;m.vx=Math.abs(m.vx);} if(m.x>w-64){m.x=w-64;m.vx=-Math.abs(m.vx);}
+        if(m.y<6){m.y=6;m.vy=Math.abs(m.vy);} if(m.y>h-130){m.y=h-130;m.vy=-Math.abs(m.vy);}
+      }else{
+        m.x += m.vx*dt;
+        m.y = m.base + Math.sin(m.t*2.2)*m.amp;
+        if(m.x < -80){ m.x = w+30; m.base = S.type==="travel" ? 14+Math.random()*(h-170) : h-118; }
+      }
+      m.el.style.left = m.x+"px"; m.el.style.top = m.y+"px";
+    }
+    sceneAnim.raf = requestAnimationFrame(loop);
+  };
+  sceneAnim.raf = requestAnimationFrame(loop);
+}
+
+/* ---- A/B 两幕增强互动场景 ---- */
+let sceneTimers = [];
+function sceneTimeout(fn, ms){ const id = setTimeout(fn, ms); sceneTimers.push(id); return id; }
+function runSceneLoop(step){
+  sceneAnim = {raf:0, last:performance.now()};
+  const loop = now => {
+    if(!sceneAnim) return;
+    const dt = Math.min(.05, (now - sceneAnim.last)/1000); sceneAnim.last = now;
+    const st = $("sceneStage");
+    step(dt, st.clientWidth||480, st.clientHeight||300);
+    sceneAnim.raf = requestAnimationFrame(loop);
+  };
+  sceneAnim.raf = requestAnimationFrame(loop);
+}
+
+/* A 关：第一幕摇树落果 → 第二幕拖苹果喂熊猫 */
+function buildTreeScene(stage, S, targets, distract){
+  const g = el("div","ground",stage); g.style.background = S.ground;
+  el("div","deco",stage,"☀️").style.cssText = "right:12px;top:8px;font-size:42px;";
+  [14,64].forEach((t,k)=>{
+    const c = el("div","cloud",stage,"☁️");
+    c.style.top = t+"px"; c.style.animationDuration = (16+k*6)+"s"; c.style.animationDelay = (-k*7)+"s";
+  });
+  S.deco.forEach((d,k)=>{
+    const e = el("div","deco",stage,d);
+    e.style.left = (36+k*22)+"%"; e.style.bottom = "46px"; e.style.fontSize = "30px";
+  });
+  const tree = el("div","tree",stage,"🌳"); tree.id = "appleTree";
+  const hint = el("div","tree-hint",stage,"👆 点我摇一摇！"); hint.id = "treeHint";
+  const panda = el("div","big-actor",stage,S.actor); panda.id = "bigActor";
+  panda.style.left = "76%"; panda.style.top = "62%";
+  const say = el("div","actor-say",stage,"咕咕～肚子好饿呀！"); say.id = "actorSay";
+  say.classList.add("show");
+  sceneTimeout(()=>say.classList.remove("show"), 2400);
+  const bf = el("div","butterfly",stage,"🦋");
+  const hangs = shuffle([...targets, ...distract.slice(0,2)]);
+  const spots = [[9,62],[19,42],[29,64],[14,88],[25,94]];
+  const fruits = [];
+  hangs.forEach((emo,k)=>{
+    const h = el("div","hang",stage,emo);
+    h.style.left = spots[k][0]+"%"; h.style.top = spots[k][1]+"px";
+    h.style.animationDelay = (k*.3)+"s";
+    fruits.push({emo, hang:h, state:"hang", x:0, y:0, vy:0, el:null, bounces:0});
+  });
+  let shakeLeft = fruits.length;
+  let landedSeq = 0;
+  const fallers = [];
+  tree.addEventListener("pointerdown", ev=>{
+    ev.preventDefault();
+    const f = fruits.find(fr=>fr.state==="hang");
+    if(!f){ mascot("果子都摇下来啦，把苹果拖给熊猫吧！"); return; }
+    tree.classList.remove("shake"); void tree.offsetWidth; tree.classList.add("shake");
+    tone(300+rand(120), 0, .12, "triangle", .12);
+    for(let k=0;k<3;k++){
+      const lf = el("div","leaf",stage,"🍃");
+      lf.style.left = (8+Math.random()*26)+"%"; lf.style.top = (50+Math.random()*50)+"px";
+      fallers.push({el:lf, leaf:true, x:0, y:0, vy:20+Math.random()*30, vx:(Math.random()-.5)*40, life:1.6});
+    }
+    f.state = "fall";
+    const r = f.hang.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    f.x = r.left - sr.left; f.y = r.top - sr.top; f.vy = 0;
+    f.el = el("div","fallfruit",stage,f.emo);
+    f.el.style.left = f.x+"px"; f.el.style.top = f.y+"px";
+    f.hang.remove();
+    fallers.push(f);
+    shakeLeft--;
+    hint.textContent = shakeLeft>0 ? `👆 再摇 ${shakeLeft} 下！` : "🍎 把苹果拖给熊猫！";
+    if(shakeLeft===0) speak("Now feed the panda!", {rate:.85});
+  });
+  runSceneLoop((dt,w,h)=>{
+    bf._t = (bf._t||0)+dt;
+    bf.style.left = (w*0.5 + Math.sin(bf._t*0.7)*w*0.34)+"px";
+    bf.style.top = (30 + Math.sin(bf._t*1.3)*22)+"px";
+    for(let i=fallers.length-1;i>=0;i--){
+      const f = fallers[i];
+      if(f.leaf){
+        f.life -= dt; f.x += f.vx*dt; f.y += f.vy*dt; f.vy += 30*dt;
+        f.el.style.transform = `translate(${f.x}px,${f.y}px) rotate(${f.life*220}deg)`;
+        f.el.style.opacity = Math.max(0, f.life/1.6);
+        if(f.life<=0){ f.el.remove(); fallers.splice(i,1); }
+        continue;
+      }
+      if(f.state!=="fall") continue;
+      f.vy += 620*dt; f.y += f.vy*dt;
+      const gy = h-92;
+      if(f.y>=gy){
+        f.y = gy;
+        if(f.bounces<1){ f.vy = -f.vy*0.32; f.bounces++; tone(180,0,.08,"sine",.1); }
+        else{
+          f.state = "landed"; f.el.classList.add("landed");
+          f.el.style.left = (6 + (landedSeq++)*15)+"%";
+          f.el.addEventListener("pointerdown", e=>dragToActor(e, f.el, f.emo));
+          fallers.splice(i,1); continue;
+        }
+      }
+      f.el.style.top = f.y+"px";
+    }
+  });
+  speak("Shake the tree! Apples!", {rate:.8});
+}
+
+/* B 关：第一幕海浪点香蕉 → 第二幕堆沙堡拍全家福 */
+function buildBeachScene(stage, S, targets, distract){
+  const L = LETTERS[cur.idx];
+  const g = el("div","ground",stage); g.style.background = S.ground;
+  el("div","deco",stage,"☀️").style.cssText = "right:12px;top:8px;font-size:44px;";
+  [12,56].forEach((t,k)=>{
+    const c = el("div","cloud",stage,"☁️");
+    c.style.top = t+"px"; c.style.animationDuration = (15+k*5)+"s"; c.style.animationDelay = (-k*6)+"s";
+  });
+  el("div","deco",stage,"🌴").style.cssText = "left:8px;bottom:96px;font-size:56px;";
+  el("div","deco",stage,"⛱️").style.cssText = "right:10px;bottom:96px;font-size:48px;";
+  const sis = document.createElement("img");
+  sis.className = "av beach-sis"; sis.src = AV.sis; sis.alt = "姐姐"; stage.appendChild(sis);
+  el("div","wave",stage,"🌊".repeat(14));
+  el("div","wave wave2",stage,"🌊".repeat(14));
+  const crab = el("div","crab",stage,"🦀");
+  const gull = el("div","deco gull",stage,"🕊️");
+  const monkey = el("div","big-actor",stage,S.actor); monkey.id = "bigActor";
+  monkey.style.left = "50%"; monkey.style.top = "30%"; monkey.style.fontSize = "64px";
+  const say = el("div","actor-say",stage,""); say.id = "actorSay";
+  const floaters = [];
+  shuffle([...targets.map(e=>[e,true]), ...distract.slice(0,2).map(e=>[e,false])]).forEach((p,k)=>{
+    const b = el("button","mover float",stage,`<span class="cargo">${p[0]}</span>`);
+    const m = {el:b, emo:p[0], target:p[1], got:false, t:Math.random()*6,
+      x: 30+(k*97)%((stage.clientWidth||480)-120), y:0,
+      base:(stage.clientHeight||300)-118, amp:6, vx:(k%2? -1:1)*(30+Math.random()*22)};
+    b.style.left = m.x+"px"; b.style.top = m.base+"px";
+    b.addEventListener("pointerdown", ev=>{
+      ev.preventDefault();
+      if(m.got || !cur || cur.got>=NEED) return;
+      if(m.emo === L[2]){
+        m.got = true; b.classList.add("got");
+        collect(ev.clientX, ev.clientY);
+        sceneTimeout(()=>{ b.remove(); const ix=floaters.indexOf(m); if(ix>=0) floaters.splice(ix,1); }, 460);
+      }else{
+        b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+        const sp = el("div","splash",stage,"💦");
+        sp.style.left = m.x+"px"; sp.style.top = (m.base-10)+"px";
+        sceneTimeout(()=>sp.remove(), 700);
+        wrongPick();
+      }
+    });
+    floaters.push(m);
+  });
+  cur.bonus = ()=>buildSandcastle(stage, monkey, say, floaters);
+  runSceneLoop((dt,w,h)=>{
+    crab._t = (crab._t||0)+dt;
+    crab.style.left = (w*0.5 + Math.sin(crab._t*0.5)*w*0.4)+"px";
+    gull._t = (gull._t||0)+dt;
+    gull.style.left = (w*0.5 + Math.sin(gull._t*0.35+2)*w*0.42)+"px";
+    gull.style.top = (16 + Math.sin(gull._t*1.1)*10)+"px";
+    for(const m of floaters){
+      if(m.got) continue;
+      m.t += dt; m.x += m.vx*dt; m.y = m.base + Math.sin(m.t*2.4)*m.amp;
+      if(m.x<-70) m.x = w+20;
+      if(m.x>w+30) m.x = -60;
+      m.el.style.left = m.x+"px"; m.el.style.top = m.y+"px";
+    }
+  });
+  speak("Bananas on the waves! Tap them!", {rate:.8});
+}
+function buildSandcastle(stage, monkey, say, floaters){
+  floaters.forEach(m=>{ m.got = true; m.el.remove(); });
+  $("sceneHint").textContent = "最后一步：点沙堆 3 下，帮小猴堆一座沙堡！";
+  say.textContent = "帮我堆沙堡吧！"; say.classList.add("show");
+  const castle = el("div","castle",stage,"🏰");
+  castle.style.left = "calc(50% - 40px)"; castle.style.bottom = "86px";
+  castle.style.opacity = "0"; castle.style.transform = "scale(.3)";
+  const pile = el("button","sandpile",stage,"");
+  pile.style.left = "calc(50% - 48px)"; pile.style.bottom = "52px";
+  let taps = 0;
+  pile.addEventListener("pointerdown", ev=>{
+    ev.preventDefault();
+    if(taps>=3) return;
+    taps++;
+    tone(240+taps*90, 0, .12, "triangle", .14);
+    const puff = el("div","splash",stage,"💨");
+    puff.style.left = "calc(50% - 20px)"; puff.style.bottom = "90px";
+    sceneTimeout(()=>puff.remove(), 600);
+    castle.style.opacity = String(.35+taps*.22);
+    castle.style.transform = `scale(${.3+taps*.24})`;
+    pile.style.height = (46-taps*8)+"px";
+    monkey.classList.remove("chomp"); void monkey.offsetWidth; monkey.classList.add("chomp");
+    say.textContent = ["挖一挖～","拍一拍～","堆高高～"][taps-1];
+    $("sceneHint").textContent = taps<3 ? `再点 ${3-taps} 下沙堆！` : "沙堡完成！拍张全家福！";
+    if(taps===3){
+      castle.style.opacity = "1"; castle.style.transform = "scale(1)";
+      const flag = el("div","deco",stage,"🚩");
+      flag.style.left = "calc(50% + 26px)"; flag.style.bottom = "150px"; flag.style.fontSize = "26px";
+      ["boy","sis","mom","dad"].forEach((who,k)=>{
+        const c = document.createElement("img");
+        c.className = "av beach-fam"; c.src = AV[who]; c.alt = who;
+        c.style.left = (16+k*20)+"%"; c.style.bottom = "46px";
+        c.style.animationDelay = (k*.15)+"s";
+        stage.appendChild(c);
+      });
+      const flash = el("div","flash",stage); flash.classList.add("on");
+      sceneTimeout(()=>flash.remove(), 700);
+      playCorrect(); burst(innerWidth/2, innerHeight/3, 60);
+      say.textContent = "Sandcastle! 咔嚓！";
+      speak("Sandcastle! Say cheese!", {rate:.9, pitch:1.3});
+      mascot("沙堡堆好啦！全家福 +1 📸");
+      sceneTimeout(startSpell, 2000);
+    }
+  });
+  speak("Build a sandcastle! Tap tap tap!", {rate:.85});
+}
+
+function collect(x, y){
+  if(!cur || cur.got >= NEED) return;
+  const slot = $("sceneSlots").children[cur.got];
+  slot.textContent = LETTERS[cur.idx][2]; slot.classList.add("filled");
+  cur.got++;
+  playPop();
+  speak(LETTERS[cur.idx][1], {rate:0.85, pitch:1.25});
+  burst(x, y, 18);
+  if(cur.got >= NEED){
+    playCorrect();
+    burst(innerWidth/2, innerHeight/3, 80);
+    addStar();
+    $("sceneTalk").textContent = SCENES[cur.idx].done;
+    mascot("任务完成！+1 ⭐");
+    speak(`You did it! ${LETTERS[cur.idx][1]}!`, {rate:0.9, pitch:1.3});
+    if(cur.bonus){ const b = cur.bonus; cur.bonus = null; sceneTimeout(b, 1000); }
+    else setTimeout(startSpell, 1800);
+  }
+}
+function wrongPick(){
+  playWrong();
+  const L = LETTERS[cur.idx];
+  mascot(`我们要找的是 ${L[2]} ${L[3]}哦，再试试！`);
+}
+$("honkBtn").onclick = ()=>{
+  tone(440,0,.15,"square",.15); tone(554,.12,.22,"square",.15);
+  const j = document.querySelector(".jeep");
+  if(j){ j.classList.remove("hop"); void j.offsetWidth; j.classList.add("hop"); setTimeout(()=>j.classList.remove("hop"), 520); }
+  mascot("嘀嘀——小勇士出发喽！");
+};
+
+/* ---- 第4步：拼单词 ---- */
+function startSpell(){
+  const i = cur.idx, L = LETTERS[i];
+  cur.spellFirst = true; cur.spellLocked = false;
+  const w = L[1], first = w[0];
+  $("spellTitle").textContent = `第 ${i+1} 关 · 拼单词`;
+  $("spellEmoji").textContent = L[2];
+  $("spellHint").textContent = `${L[3]}的英文是 ${w}，第一个字母是哪个小写宝宝？`;
+  const tiles = $("spellTiles"); tiles.innerHTML = "";
+  const blank = document.createElement("div");
+  blank.className = "tile blank"; blank.id = "spellBlank"; blank.textContent = "?";
+  tiles.appendChild(blank);
+  for(const ch of w.slice(1)){
+    const t = document.createElement("div");
+    if(ch === " "){ t.className = "tile gap"; }
+    else { t.className = "tile"; t.textContent = ch; }
+    tiles.appendChild(t);
+  }
+  const others = shuffle("abcdefghijklmnopqrstuvwxyz".split("").filter(c=>c!==first)).slice(0,2);
+  const opts = shuffle([first, ...others]);
+  const box = $("spellOpts"); box.innerHTML = "";
+  opts.forEach((ch,k)=>{
+    const b = document.createElement("button");
+    b.className = "spell-opt"; b.style.background = cardColor(i+k*7);
+    b.textContent = ch;
+    b.onclick = ()=>spellAnswer(b, ch, first);
+    box.appendChild(b);
+  });
+  showScreen("spell");
+  speak(`${w}. What letter is missing?`, {rate:0.8});
+}
+function spellAnswer(btn, ch, first){
+  if(!cur || cur.spellLocked) return;
+  if(ch === first){
+    cur.spellLocked = true;
+    const blank = $("spellBlank");
+    blank.textContent = ch; blank.classList.add("filled");
+    playCorrect();
+    const r = blank.getBoundingClientRect();
+    burst(r.left+r.width/2, r.top+r.height/2, 50);
+    if(cur.spellFirst) addStar();
+    speak(LETTERS[cur.idx][1], {rate:0.8, pitch:1.2});
+    mascot(cur.spellFirst ? "单词拼好啦！+1 ⭐" : "单词拼好啦！");
+    setTimeout(startGate, 1500);
+  }else{
+    btn.classList.add("wrong");
+    cur.spellFirst = false;
+    playWrong();
+    mascot("不对哦，听听单词的开头音！");
+    speak(LETTERS[cur.idx][1], {rate:0.7});
+  }
+}
+
+/* ---- 第5步：字母门 ---- */
+function startGate(){
+  const i = cur.idx;
+  cur.gateFirstTry = true; cur.gateLocked = false;
+  $("gateTitle").textContent = `第 ${i+1} 关 · 打开字母门`;
+  $("gateDoor").textContent = "🚪✨";
+  const others = shuffle([...Array(26).keys()].filter(k=>k!==i)).slice(0,3);
+  const opts = shuffle([i, ...others]);
+  const box = $("gateOptions"); box.innerHTML = "";
+  opts.forEach(idx=>{
+    const b = document.createElement("button");
+    b.className = "opt-btn"; b.style.background = cardColor(idx);
+    b.textContent = LETTERS[idx][0];
+    b.onclick = ()=>gateAnswer(b, idx);
+    box.appendChild(b);
+  });
+  showScreen("gate");
+  setTimeout(speakGate, 350);
+}
+function speakGate(){ const l = LETTERS[cur.idx][0]; speak(`Where is ${l}? ${l}!`, {rate:0.75}); }
+$("gateSay").onclick = ()=>{ playClick(); speakGate(); };
+function gateAnswer(btn, idx){
+  if(!cur || cur.gateLocked) return;
+  if(idx === cur.idx){
+    cur.gateLocked = true;
+    btn.classList.add("correct");
+    $("gateDoor").textContent = "🌈🎉";
+    playCorrect();
+    const r = btn.getBoundingClientRect();
+    burst(r.left+r.width/2, r.top+r.height/2, 70);
+    if(cur.gateFirstTry) addStar();
+    speak(pick(PRAISE), {rate:0.9, pitch:1.3});
+    mascot("字母门打开啦！");
+    setTimeout(levelDone, 1400);
+  }else{
+    btn.classList.add("wrong");
+    cur.gateFirstTry = false;
+    playWrong();
+    mascot("再听一次，你可以的！");
+    setTimeout(speakGate, 500);
+  }
+}
+
+/* ---- 通关：全家庆祝 ---- */
+function levelDone(){
+  const i = cur.idx;
+  if(i === level && level < 26){ level = i+1; saveAll(); }
+  showScreen("done");
+  const L = LETTERS[i];
+  $("cheerLine").textContent = pick(CHEERS);
+  if(level >= 26){
+    $("doneEmoji").textContent = "🏆";
+    $("doneTitle").textContent = "26 位字母朋友全部认识啦！";
+    $("nextLevelBtn").textContent = "🔄 再闯一遍";
+  }else{
+    $("doneEmoji").textContent = pick(["🎉","🌟","🎊","🥳"]);
+    $("doneTitle").textContent = `和字母 ${L[0]} 成为好朋友啦！`;
+    $("nextLevelBtn").textContent = "下一位朋友 ➡";
+  }
+  $("doneScore").textContent = `本关获得 ${cur.earned} ⭐（满分 4 ⭐）　共 ${totalStars} 颗星星`;
+  burst(innerWidth/2, innerHeight/3, 110);
+  setTimeout(()=>burst(innerWidth/3, innerHeight/2, 70), 300);
+  setTimeout(()=>burst(innerWidth*2/3, innerHeight/2, 70), 600);
+  speak(`Great! ${L[0]} is for ${L[1]}!`, {rate:0.9, pitch:1.25});
+}
+$("nextLevelBtn").onclick = ()=>{
+  playClick();
+  if(level >= 26){ level = 0; saveAll(); }
+  startLevel(level);
+};
+
+/* ================= 练习场 ================= */
+let quiz = null;
+function startQuiz(mode){
+  quiz = {mode, q:0, score:0, firstTry:true, locked:false, target:null};
+  $("quizTitle").textContent = mode==="listen" ? "👂 听音找字母" : "👯 大小写配对";
+  showScreen("quiz");
+  nextQuestion();
+}
+$("modeListen").onclick = ()=>{ playClick(); startQuiz("listen"); };
+$("modeMatch").onclick = ()=>{ playClick(); startQuiz("match"); };
+function nextQuestion(){
+  const q = quiz;
+  q.firstTry = true; q.locked = false;
+  q.target = rand(26);
+  const prog = $("progress"); prog.innerHTML = "";
+  for(let k=0;k<TOTAL_Q;k++){
+    const d = document.createElement("div");
+    d.className = "dot" + (k<q.q?" done":"");
+    d.textContent = k<q.q ? "⭐" : (k+1);
+    prog.appendChild(d);
+  }
+  const area = $("promptArea"); area.innerHTML = "";
+  if(q.mode === "listen"){
+    $("quizTip").textContent = "听一听，是哪个字母宝宝？";
+    const b = document.createElement("button");
+    b.className = "speaker-btn"; b.textContent = "🔊";
+    b.onclick = ()=>{ playClick(); speakQ(); };
+    area.appendChild(b);
+    setTimeout(speakQ, 350);
+  }else{
+    $("quizTip").textContent = "大写字母的双胞胎小写在哪里？";
+    const c = document.createElement("div");
+    c.className = "case-prompt"; c.textContent = LETTERS[q.target][0];
+    area.appendChild(c);
+    speak(LETTERS[q.target][0], {rate:0.8});
+  }
+  const others = shuffle([...Array(26).keys()].filter(k=>k!==q.target)).slice(0,3);
+  const opts = shuffle([q.target, ...others]);
+  const box = $("options"); box.innerHTML = "";
+  opts.forEach(idx=>{
+    const b = document.createElement("button");
+    b.className = "opt-btn"; b.style.background = cardColor(idx);
+    b.textContent = q.mode==="listen" ? LETTERS[idx][0] : LETTERS[idx][0].toLowerCase();
+    b.onclick = ()=>quizAnswer(b, idx);
+    box.appendChild(b);
+  });
+}
+function speakQ(){ const l = LETTERS[quiz.target][0]; speak(`Where is ${l}? ${l}!`, {rate:0.75}); }
+function quizAnswer(btn, idx){
+  const q = quiz;
+  if(q.locked) return;
+  if(idx === q.target){
+    q.locked = true;
+    btn.classList.add("correct");
+    playCorrect();
+    const r = btn.getBoundingClientRect();
+    burst(r.left+r.width/2, r.top+r.height/2, 60);
+    if(q.firstTry){ q.score++; totalStars++; saveAll(); renderStars(); }
+    speak(pick(PRAISE), {rate:0.9, pitch:1.3});
+    mascot(pick(["太棒啦！","真厉害！","答对啦！","好聪明呀！"]));
+    q.q++;
+    setTimeout(()=>{ q.q >= TOTAL_Q ? quizDone() : nextQuestion(); }, 1200);
+  }else{
+    btn.classList.add("wrong");
+    q.firstTry = false;
+    playWrong();
+    mascot("再试一次，你可以的！");
+    if(q.mode === "listen") setTimeout(speakQ, 500);
+  }
+}
+function quizDone(){
+  showScreen("result");
+  const q = quiz;
+  $("resultEmoji").textContent = q.score >= 6 ? "🏆" : q.score >= 3 ? "🌟" : "💪";
+  $("resultTitle").textContent = q.score >= 6 ? "哇，你是字母小达人！" : q.score >= 3 ? "很不错，继续加油！" : "多练几次会更棒！";
+  $("resultScore").textContent = `一次答对 ${q.score}/${TOTAL_Q} 题　⭐ 共 ${totalStars} 颗`;
+  burst(innerWidth/2, innerHeight/3, 100);
+  speak(q.score >= 6 ? "You are amazing!" : "Good try! Let's play again!", {rate:0.9, pitch:1.25});
+}
+$("againBtn").onclick = ()=>{ playClick(); startQuiz(quiz.mode); };
+
+/* ================= 启动 ================= */
+renderMap();
+</script>
+</body>
+</html>
